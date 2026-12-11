@@ -1,0 +1,647 @@
+===== 시트: event_schema (행 70) =====
+--- 행 1
+A: event
+B: 분류
+C: 설명
+D: 발행 주체
+E: json 예시
+--- 행 2
+A: run.start
+B: 실행·환경
+C: 분석 실행을 시작하고 루트 프로세스와 이미지 정보를 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":0,"event":"run.start","context":null,"payload":{"arch":"x64","emulator_version":"0.1.0","sample":{"path":"sample.exe","sha256":"0000000000000000000000000000000000000000000000000000000000000000","size":245760},"image_base":"0x140000000","root_process":{"process_id":"p1","image_path":"C:\\Users\\user\\Desktop\\sample.exe","command_line":"C:\\Users\\user\\Desktop\\sample.exe","main_thread_id":"t1"}}}
+--- 행 3
+A: run.end
+B: 실행·환경
+C: 분석 실행을 종료하고 종료 사유와 게스트 종료 코드를 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":4189,"event":"run.end","context":null,"payload":{"reason":"guest_exit","exit_code":"0x0"}}
+--- 행 4
+A: guest.exception
+B: 실행·환경
+C: 게스트 코드에서 발생한 예외와 처리 여부를 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":100,"event":"guest.exception","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"exception_code":"0xc0000005","name":"EXCEPTION_ACCESS_VIOLATION","exception_address":"0x140002010","fault":{"type":"write","address":"0x0"},"handled":true,"handler_address":"0x140003000"}}
+--- 행 5
+A: api.call
+B: 호출·모듈
+C: 공개 API 또는 내보낸 함수의 호출 식별자·대상·인자·관찰 가능한 반환값과 호출 시점의 단계·실행 원점을 기록. return.outcome: 에뮬레이터는 기본값으로 대답했을 때만 default로 채우고, 그 밖에는 비운다. 비어 있으면 트리아지가 성공 판정표로 success/failure/unknown을 채운다.
+D: 에뮬 (원재료)
+E: {"schema_version":1,"run_id":"r1","seq":101,"call_id":"call-101","event":"api.call","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"},"phase":"runtime","entered_from":{"kind":"sample","module_id":"m1","module_name":"sample.exe"}},"payload":{"callee":{"module":"kernel32.dll","symbol":"WriteProcessMemory"},"arguments":[{"index":0,"name":"hProcess","raw":"0x178","decoded":{"handle_id":"h178","object":{"type":"process","id":"p2"},"type":"handle"},"direction":"in"},{"index":1,"name":"lpBaseAddress","raw":"0x2a0000","decoded":{"type":"pointer"},"direction":"in"},{"index":2,"name":"lpBuffer","raw":"0x140005000","decoded":{"type":"pointer"},"direction":"in"},{"index":3,"name":"nSize","raw":"0x200","decoded":{"value":512,"type":"integer"},"direction":"in"},{"index":4,"name":"lpNumberOfBytesWritten","raw":"0x14fe48","decoded":{"type":"pointer"},"direction":"out","post_call":{"raw":"0x200","decoded":{"type":"integer","value":512}}}],"return":{"raw":"0x1"}}}
+--- 행 6
+A: api.resolve
+B: 호출·모듈
+C: 런타임에 API 이름 또는 ordinal을 주소로 해석한 결과를 기록. 결과는 공통 result 형식(실패면 raw = 0x0).
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":102,"event":"api.resolve","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"requested":{"module":"kernel32.dll","symbol":"VirtualAlloc","by":"name"},"resolved":{"module":"kernel32.dll","symbol":"VirtualAlloc","address":"0x7ffb12345678"},"method":"GetProcAddress","result":{"outcome":"success","raw":"0x7ffb12345678"}}}
+--- 행 7
+A: syscall.call
+B: 호출·모듈
+C: 시스템 호출 번호·해석된 서비스명·인자·반환값·상위 API 호출 식별자(해당 시)와 호출 시점의 단계·실행 원점을 기록. return.outcome: 에뮬레이터가 채운다. 몸통 없이 기본값으로 대답했으면 default, 아니면 NT_SUCCESS(raw) 기준 success/failure.
+D: 에뮬 (원재료)
+E: {"schema_version":1,"run_id":"r1","seq":103,"parent_call_id":"call-101","event":"syscall.call","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"},"phase":"runtime","entered_from":{"kind":"sample","module_id":"m1","module_name":"sample.exe"}},"payload":{"number":"0x3a","symbol":"NtWriteVirtualMemory","direct":false,"arguments":[{"index":0,"name":"ProcessHandle","raw":"0x178","decoded":{"handle_id":"h178","object":{"type":"process","id":"p2"},"type":"handle"},"direction":"in"},{"index":1,"name":"BaseAddress","raw":"0x2a0000","decoded":{"type":"pointer"},"direction":"in"},{"index":2,"name":"Buffer","raw":"0x140005000","decoded":{"type":"pointer"},"direction":"in"},{"index":3,"name":"NumberOfBytesToWrite","raw":"0x200","decoded":{"value":512,"type":"integer"},"direction":"in"},{"index":4,"name":"NumberOfBytesWritten","raw":"0x14fe48","decoded":{"type":"pointer"},"direction":"out","post_call":{"raw":"0x200","decoded":{"type":"integer","value":512}}}],"return":{"raw":"0x0","status":"STATUS_SUCCESS","outcome":"success"}}}
+--- 행 8
+A: module.load
+B: 호출·모듈
+C: 모듈이 프로세스 주소 공간에 매핑되어 사용 가능해진 사실을 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":104,"event":"module.load","context":{"process_id":"p1"},"payload":{"module_id":"m2","path":"C:\\Windows\\System32\\kernel32.dll","base":"0x7ffb12340000","entry_point":"0x7ffb12350000","module_name":"kernel32.dll","image_size_bytes":786432,"load_reason":"import"}}
+--- 행 9
+A: module.unload
+B: 호출·모듈
+C: 프로세스 주소 공간에 매핑된 모듈이 제거된 사실을 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":105,"event":"module.unload","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"module_id":"m2","base":"0x7ffb12340000","module_name":"kernel32.dll","unload_reason":"FreeLibrary"}}
+--- 행 10
+A: memory.allocate
+B: 메모리
+C: 대상 프로세스에 새 메모리 영역을 할당한 결과를 기록. 실패하면 빠짐: address(요청 주소가 없었을 때).
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":106,"event":"memory.allocate","cause_seq":105,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_process_id":"p1","address":"0x1f0000","size":4096,"protection":"RWX","alloc_type":"commit","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 11
+A: memory.free
+B: 메모리
+C: 대상 프로세스의 메모리 영역을 해제한 결과를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":107,"event":"memory.free","cause_seq":106,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_process_id":"p1","address":"0x1f0000","size":4096,"free_type":"release","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 12
+A: memory.read
+B: 메모리
+C: 메모리 범위를 읽은 사실과 대상 범위를 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":108,"event":"memory.read","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_process_id":"p1","address":"0x7ffb12345000","size":8}}
+--- 행 13
+A: memory.write
+B: 메모리
+C: 대상 프로세스의 메모리 범위에 기록한 바이트를 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":109,"event":"memory.write","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_process_id":"p1","address":"0x1f0000","size":4,"bytes_base64":"AAAAAA=="}}
+--- 행 14
+A: memory.protection_change
+B: 메모리
+C: 메모리 영역의 접근 권한 변경 전후를 기록. 실패하면 빠짐: old_protection.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":110,"event":"memory.protection_change","cause_seq":109,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_process_id":"p1","address":"0x1f0000","size":4096,"old_protection":"RW","new_protection":"RX","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 15
+A: memory.map
+B: 메모리
+C: 파일 또는 섹션 원본을 프로세스 메모리 영역에 매핑한 결과를 기록. 실패하면 빠짐: address·size(요청하지 않았을 때).
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":111,"event":"memory.map","cause_seq":110,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_process_id":"p1","address":"0x20000000","size":65536,"protection":"R","source":{"type":"file","path":"C:\\Windows\\System32\\ntdll.dll","file_offset":0},"section_handle_id":"h22","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 16
+A: memory.unmap
+B: 메모리
+C: 프로세스 메모리 영역의 매핑을 해제한 결과를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":112,"event":"memory.unmap","cause_seq":111,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_process_id":"p1","address":"0x20000000","size":65536,"result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 17
+A: memory.written_code_execute
+B: 메모리
+C: 유효한 쓰기 근거가 있는 메모리 영역에서 명령어 실행이 관찰된 사실을 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":113,"event":"memory.written_code_execute","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x1f0000"}},"payload":{"region":{"base":"0x1f0000","size":4096},"protection":"RX","written_by_seq":[109],"writer_process_id":"p1"}}
+--- 행 18
+A: process.start
+B: 프로세스·스레드
+C: 새 가상 프로세스와 초기 주 스레드를 생성한 사실을 기록. 실패하면 빠짐: process_id, main_thread_id.
+D: 혼합 (초기: 에뮬, 생성: 트리아지)
+E: {"schema_version":1,"run_id":"r1","seq":114,"event":"process.start","cause_seq":113,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"process_id":"p2","parent_process_id":"p1","image_path":"C:\\Windows\\System32\\notepad.exe","command_line":"notepad.exe","main_thread_id":"t5","creation_flags":"0x4","initial_thread_state":"suspended","origin":"spawned","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 19
+A: process.open
+B: 프로세스·스레드
+C: 대상 프로세스에 대한 핸들 획득 결과와 요청 권한을 기록. 실패하면 빠짐: handle_id.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":115,"event":"process.open","cause_seq":114,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"handle_id":"h178","target_process_id":"p2","desired_access":"0x1f0fff","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 20
+A: process.terminate
+B: 프로세스·스레드
+C: 대상 프로세스 종료 요청에 사용한 대상과 종료 코드를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":116,"event":"process.terminate","cause_seq":115,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_process_id":"p2","exit_code":"0x0","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 21
+A: thread.create
+B: 프로세스·스레드
+C: 스레드 생성 요청과 결과를 기록. 성공하면 새 스레드 ID·시작 주소·초기 상태가 확정된다. 실패하면 빠짐: thread_id.
+D: 혼합 (최초: 에뮬, 추가: 이후 api/syscall 파생)
+E: {"schema_version":1,"run_id":"r1","seq":117,"event":"thread.create","cause_seq":116,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"thread_id":"t7","process_id":"p2","start_address":"0x2a0000","parameter":"0x0","origin":"additional","initial_state":"runnable","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 22
+A: thread.execute
+B: 프로세스·스레드
+C: 시작 루틴(rcx로 넘겨받은 함수)에 실행이 처음 도달한 사실
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":118,"event":"thread.execute","context":{"process_id":"p2","thread_id":"t7","code_location":{"va":"0x2a0000"}},"payload":{"execution_address":"0x2a0000"}}
+--- 행 23
+A: thread.exit
+B: 프로세스·스레드
+C: 스레드가 종료된 사실과 종료 코드를 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":119,"event":"thread.exit","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"thread_id":"t7","process_id":"p2","exit_code":"0x0"}}
+--- 행 24
+A: thread.suspend
+B: 프로세스·스레드
+C: 대상 스레드의 일시 중지 상태 변경과 이전 중지 횟수를 기록. 실패하면 빠짐: prev_suspend_count.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":120,"event":"thread.suspend","cause_seq":119,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_thread_id":"t5","target_process_id":"p2","prev_suspend_count":0,"result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 25
+A: thread.resume
+B: 프로세스·스레드
+C: 대상 스레드의 재개 상태 변경과 이전 중지 횟수를 기록. 실패하면 빠짐: prev_suspend_count.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":121,"event":"thread.resume","cause_seq":120,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_thread_id":"t5","target_process_id":"p2","prev_suspend_count":1,"result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 26
+A: thread.context_change
+B: 프로세스·스레드
+C: 대상 스레드에 설정한 레지스터 컨텍스트를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":122,"event":"thread.context_change","cause_seq":121,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_thread_id":"t5","target_process_id":"p2","registers":{"rip":"0x2a0000","rcx":"0x0"},"result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 27
+A: thread.apc_queue
+B: 프로세스·스레드
+C: 대상 스레드에 APC 루틴을 대기열로 등록한 사실을 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":123,"event":"thread.apc_queue","cause_seq":122,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"target_thread_id":"t5","target_process_id":"p2","apc_routine":"0x2a0000","parameter":"0x0","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 28
+A: registry.key_open
+B: 로컬 자원
+C: 기존 레지스트리 키를 열고 획득한 핸들·요청 권한을 기록. 실패하면 빠짐: handle_id.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":124,"event":"registry.key_open","cause_seq":123,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"key_path":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run","handle_id":"h30","desired_access":"0x20019","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 29
+A: registry.key_create
+B: 로컬 자원
+C: 레지스트리 키 생성 또는 열기 결과와 핸들을 기록. 실패하면 빠짐: handle_id, disposition.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":125,"event":"registry.key_create","cause_seq":124,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"key_path":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run","handle_id":"h30","desired_access":"0xf003f","disposition":"created_new","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 30
+A: registry.key_delete
+B: 로컬 자원
+C: 레지스트리 키 삭제 요청의 대상 경로를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":126,"event":"registry.key_delete","cause_seq":125,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"key_path":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 31
+A: registry.value_read
+B: 로컬 자원
+C: 레지스트리 값 조회 결과와 읽은 데이터를 기록. 값 없음 = failure + STATUS_OBJECT_NAME_NOT_FOUND, 버퍼가 작아 못 읽음 = failure + STATUS_BUFFER_TOO_SMALL·STATUS_BUFFER_OVERFLOW(값은 있음). 실패하면 빠짐: data.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":127,"event":"registry.value_read","cause_seq":126,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"key_path":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run","value_name":"Updater","data":{"type":"REG_SZ","size":84,"value":"C:\\Users\\user\\AppData\\Local\\Temp\\a.exe"},"result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 32
+A: registry.value_set
+B: 로컬 자원
+C: 레지스트리 값에 기록한 이름·형식·데이터를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":128,"event":"registry.value_set","cause_seq":127,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"key_path":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run","value_name":"Updater","data":{"type":"REG_SZ","size":84,"value":"C:\\Users\\user\\AppData\\Local\\Temp\\a.exe"},"result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 33
+A: registry.value_delete
+B: 로컬 자원
+C: 레지스트리 값 삭제 요청의 키와 값 이름을 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":129,"event":"registry.value_delete","cause_seq":128,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"key_path":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run","value_name":"Updater","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 34
+A: registry.enumerate
+B: 로컬 자원
+C: 레지스트리 키의 하위 키 또는 값 이름 열거 결과를 기록. 실패하면 빠짐: result_name.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":130,"event":"registry.enumerate","cause_seq":129,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"key_path":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion","index":0,"result_name":"Run","enum_target":"subkeys","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 35
+A: file.open
+B: 로컬 자원
+C: 기존 파일을 열고 획득한 핸들·요청 권한·결과를 기록. 실패하면 빠짐: handle_id.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":131,"event":"file.open","cause_seq":130,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"path":"C:\\Users\\user\\Documents\\a.txt","handle_id":"h40","desired_access":"0x80000000","share_mode":"0x1","disposition":"open_existing","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 36
+A: file.create
+B: 로컬 자원
+C: 파일 생성 또는 덮어쓰기 결과와 획득한 핸들을 기록. 실패하면 빠짐: handle_id.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":132,"event":"file.create","cause_seq":131,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"path":"C:\\Users\\user\\AppData\\Local\\Temp\\a.exe","handle_id":"h41","desired_access":"0x40000000","share_mode":"0x0","disposition":"create_new","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 37
+A: file.read
+B: 로컬 자원
+C: 파일에서 읽은 오프셋·크기·실제 읽은 바이트 수를 기록. 실패하면 빠짐: bytes_read.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":133,"event":"file.read","cause_seq":132,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"handle_id":"h40","path":"C:\\Users\\user\\Documents\\a.txt","offset":0,"size":4096,"bytes_read":4096,"result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 38
+A: file.write
+B: 로컬 자원
+C: 파일에 기록한 오프셋·크기·바이트를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":134,"event":"file.write","cause_seq":133,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"handle_id":"h41","path":"C:\\Users\\user\\AppData\\Local\\Temp\\a.exe","offset":0,"size":4,"bytes_base64":"TVqQAA==","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 39
+A: file.rename
+B: 로컬 자원
+C: 파일 경로 변경 전후와 기존 파일 대체 여부를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":135,"event":"file.rename","cause_seq":134,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"old_path":"C:\\Users\\user\\AppData\\Local\\Temp\\a.exe","new_path":"C:\\Users\\user\\AppData\\Local\\Temp\\b.exe","replace_existing":false,"result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 40
+A: file.delete
+B: 로컬 자원
+C: 파일 삭제 요청의 대상 경로를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":136,"event":"file.delete","cause_seq":135,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"path":"C:\\Users\\user\\AppData\\Local\\Temp\\a.exe","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 41
+A: file.attribute_change
+B: 로컬 자원
+C: 파일 속성 변경 전후를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":137,"event":"file.attribute_change","cause_seq":136,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"path":"C:\\Users\\user\\AppData\\Local\\Temp\\a.exe","old_attributes":"0x80","new_attributes":"0x2","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 42
+A: network.dns_query
+B: 통신·IPC
+C: 호스트 이름 해석 요청과 확인된 응답 주소를 기록. 실패하면 빠짐: answers.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":138,"event":"network.dns_query","cause_seq":137,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"name":"c2.example.com","query_type":"A","answers":["203.0.113.10"],"result":{"outcome":"success","raw":"0x0"}}}
+--- 행 43
+A: network.connect_attempt
+B: 통신·IPC
+C: 원격 종단점으로의 연결 시도와 결과를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":139,"event":"network.connect_attempt","cause_seq":138,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"socket_id":"h50","protocol":"tcp","remote":{"ip":"203.0.113.10","port":443},"result":{"outcome":"success","raw":"0x0"}}}
+--- 행 44
+A: network.listen
+B: 통신·IPC
+C: 로컬 종단점에서 소켓 수신 대기를 요청한 설정을 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":140,"event":"network.listen","cause_seq":139,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"socket_id":"h51","protocol":"tcp","local":{"ip":"0.0.0.0","port":4444},"backlog":5,"result":{"outcome":"success","raw":"0x0"}}}
+--- 행 45
+A: network.send
+B: 통신·IPC
+C: 소켓으로 전송한 데이터의 크기와 바이트를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":141,"event":"network.send","cause_seq":140,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"socket_id":"h50","size":16,"bytes_base64":"R0VUIC8gSFRUUC8xLjENCg==","result":{"outcome":"success","raw":"0x10"}}}
+--- 행 46
+A: network.receive
+B: 통신·IPC
+C: 소켓에서 수신한 데이터의 크기와 바이트를 기록. 실패하면 빠짐: size, bytes_base64.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":142,"event":"network.receive","cause_seq":141,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"socket_id":"h50","size":16,"bytes_base64":"SFRUUC8xLjEgMjAwIE9LDQ==","result":{"outcome":"success","raw":"0x10"}}}
+--- 행 47
+A: network.http_request
+B: 통신·IPC
+C: HTTP 요청 정보와 확인 가능한 응답 메타데이터를 기록. 실패하면 빠짐: response.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":143,"event":"network.http_request","cause_seq":142,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"method":"GET","url":"http://c2.example.com/gate.php?id=1","host":"c2.example.com","port":80,"secure":false,"headers":{"User-Agent":"Mozilla/5.0"},"body_size":0,"response":{"status_code":200,"size":128},"result":{"outcome":"success","raw":"0x1"}}}
+--- 행 48
+A: pipe.create
+B: 통신·IPC
+C: 명명 파이프 종단점을 만들고 연결 모드를 설정한 사실을 기록. 실패하면 빠짐: handle_id.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":144,"event":"pipe.create","cause_seq":143,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"pipe_name":"\\\\.\\pipe\\mypipe","handle_id":"h60","direction":"duplex","mode":"byte","max_instances":1,"result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 49
+A: pipe.connect
+B: 통신·IPC
+C: 명명 파이프 종단점의 연결 시도 또는 연결 결과를 기록. 실패하면 빠짐: handle_id.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":145,"event":"pipe.connect","cause_seq":144,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"pipe_name":"\\\\.\\pipe\\mypipe","handle_id":"h61","role":"client","desired_access":"0xc0000000","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 50
+A: pipe.read
+B: 통신·IPC
+C: 명명 파이프에서 읽은 데이터의 크기와 바이트를 기록. 실패하면 빠짐: size, bytes_base64.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":146,"event":"pipe.read","cause_seq":145,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"handle_id":"h60","pipe_name":"\\\\.\\pipe\\mypipe","size":8,"bytes_base64":"AQIDBAUGBwg=","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 51
+A: pipe.write
+B: 통신·IPC
+C: 명명 파이프에 기록한 데이터의 크기와 바이트를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":147,"event":"pipe.write","cause_seq":146,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"handle_id":"h61","pipe_name":"\\\\.\\pipe\\mypipe","size":8,"bytes_base64":"AQIDBAUGBwg=","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 52
+A: service.create
+B: 실행·자동화
+C: 서비스 생성 요청에 사용한 서비스 구성 정보를 기록. 실패하면 빠짐: handle_id.
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":148,"event":"service.create","cause_seq":147,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"service_name":"Updater","display_name":"Windows Updater","binary_path":"C:\\Users\\user\\AppData\\Local\\Temp\\a.exe","service_type":"0x10","start_type":"auto","handle_id":"h70","result":{"outcome":"success","raw":"0x2a5c10"}}}
+--- 행 53
+A: service.config_change
+B: 실행·자동화
+C: 서비스 구성 변경 요청에 포함된 변경 내용을 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":149,"event":"service.config_change","cause_seq":148,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"service_name":"Updater","changed":{"start_type":"disabled"},"result":{"outcome":"success","raw":"0x1"}}}
+--- 행 54
+A: service.start
+B: 실행·자동화
+C: 서비스 시작 요청과 전달한 인수를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":150,"event":"service.start","cause_seq":149,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"service_name":"Updater","args":[],"result":{"outcome":"success","raw":"0x1"}}}
+--- 행 55
+A: service.stop
+B: 실행·자동화
+C: 서비스 제어 요청으로 중지 동작을 보낸 사실을 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":151,"event":"service.stop","cause_seq":150,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"service_name":"Updater","control":"stop","result":{"outcome":"success","raw":"0x1"}}}
+--- 행 56
+A: service.delete
+B: 실행·자동화
+C: 서비스 제어 관리자에 보낸 서비스 삭제 요청을 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":152,"event":"service.delete","cause_seq":151,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"service_name":"Updater","result":{"outcome":"success","raw":"0x1"}}}
+--- 행 57
+A: task.create
+B: 실행·자동화
+C: 예약 작업 정의를 등록할 때의 작업 이름·동작·트리거를 기록
+D: 미지원 (v1; 향후 에뮬 직접)
+E: {"schema_version":1,"run_id":"r1","seq":153,"event":"task.create","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"task_name":"\\Updater","actions":[{"path":"C:\\Users\\user\\AppData\\Local\\Temp\\a.exe","arguments":""}],"triggers":[{"type":"logon"}],"run_level":"highest","via":"ITaskFolder::RegisterTaskDefinition"}}
+--- 행 58
+A: task.run
+B: 실행·자동화
+C: 등록된 예약 작업의 실행 요청을 기록
+D: 미지원 (v1; 향후 에뮬 직접)
+E: {"schema_version":1,"run_id":"r1","seq":154,"event":"task.run","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"task_name":"\\Updater","via":"IRegisteredTask::Run"}}
+--- 행 59
+A: task.delete
+B: 실행·자동화
+C: 등록된 예약 작업의 삭제 요청을 기록
+D: 미지원 (v1; 향후 에뮬 직접)
+E: {"schema_version":1,"run_id":"r1","seq":155,"event":"task.delete","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"task_name":"\\Updater","via":"ITaskFolder::DeleteTask"}}
+--- 행 60
+A: com.object_create
+B: 실행·자동화
+C: CLSID·IID로 COM 객체 활성화를 요청한 결과를 기록
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":156,"event":"com.object_create","cause_seq":155,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"prog_id":"Schedule.Service","clsid":"{0F87369F-A4E5-4CFC-BD3E-73E6154572DD}","iid":"{2FABA4C7-4DA9-4013-9697-20CC3FD40F85}","cls_context":"0x1","result":{"outcome":"success","raw":"0x0"}}}
+--- 행 61
+A: wmi.query
+B: 실행·자동화
+C: WMI 네임스페이스에 보낸 WQL 조회 요청을 기록
+D: 미지원 (v1; 향후 에뮬 직접)
+E: {"schema_version":1,"run_id":"r1","seq":157,"event":"wmi.query","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"namespace":"ROOT\\CIMV2","language":"WQL","query":"SELECT * FROM Win32_Process","api":"IWbemServices::ExecQuery"}}
+--- 행 62
+A: wmi.method_call
+B: 실행·자동화
+C: WMI 클래스 인스턴스의 메서드 호출 요청과 인자를 기록
+D: 미지원 (v1; 향후 에뮬 직접)
+E: {"schema_version":1,"run_id":"r1","seq":158,"event":"wmi.method_call","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"namespace":"ROOT\\CIMV2","class":"Win32_Process","method":"Create","arguments":{"CommandLine":"cmd.exe /c whoami"},"api":"IWbemServices::ExecMethod"}}
+--- 행 63
+A: run.unsupported
+B: 실행·환경
+C: 모사하지 못한 API·시스템 호출·명령을 만나 적용한 처리 방식을 기록. 기본값으로 대답한 호출은 그 호출 이벤트의 return.outcome도 default로 둔다.
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":159,"event":"run.unsupported","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"type":"api","module":"wininet.dll","symbol":"InternetSetOptionW","address":"0x7ffb12345678","action":"default_return","default_return":"0x0"}}
+--- 행 64
+A: cpu.special_instruction
+B: 실행·환경
+C: 특수 CPU 명령의 실행과 에뮬레이터가 제공한 결과를 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":160,"event":"cpu.special_instruction","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"instruction":"cpuid","detail":{"leaf":"0x1","subleaf":"0x0"},"output":{"eax":"0x906ea","ebx":"0x100800","ecx":"0x7ffafbff","edx":"0xbfebfbff"},"spoofed":true}}
+--- 행 65
+A: env.peb_access
+B: 실행·환경
+C: PEB 필드에 대한 읽기 또는 쓰기 접근을 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":161,"event":"env.peb_access","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"field":"BeingDebugged","peb_offset":"0x2","size":1,"access":"read","value":"0x0"}}
+--- 행 66
+A: env.teb_access
+B: 실행·환경
+C: TEB 필드에 대한 읽기 또는 쓰기 접근을 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":162,"event":"env.teb_access","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"field":"ProcessEnvironmentBlock","teb_offset":"0x60","size":8,"access":"read","value":"0x25a000"}}
+--- 행 67
+A: env.kuser_shared_read
+B: 실행·환경
+C: KUSER_SHARED_DATA 영역에서 읽은 필드와 값을 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":163,"event":"env.kuser_shared_read","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"address":"0x7ffe02d4","field":"KdDebuggerEnabled","kuser_offset":"0x2d4","size":1,"value":"0x0"}}
+--- 행 68
+A: module.tls_callback
+B: 호출·모듈
+C: 모듈 초기화 과정에서 TLS 콜백이 호출된 사실을 기록
+D: 에뮬 직접
+E: {"schema_version":1,"run_id":"r1","seq":164,"event":"module.tls_callback","context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"module_id":"m1","callback_va":"0x140003100","callback_index":0,"reason":"DLL_PROCESS_ATTACH","reason_value":1}}
+--- 행 69
+A: handle.acquire
+B: 로컬 자원
+C: 성공한 호출의 출력/반환에서 확인한 핸들·소유자·대상을 기록. 핸들 장부용이라 성공한 호출에서만 파생한다(outcome 항상 success).
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":200,"event":"handle.acquire","cause_seq":199,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"owner_process_id":"p1","handle_id":"h10018","object":{"type":"event"},"result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+--- 행 70
+A: handle.close
+B: 로컬 자원
+C: 성공한 닫기 호출로 소유 프로세스의 핸들 수명이 끝난 사실을 기록. 핸들 장부용이라 성공한 호출에서만 파생한다(outcome 항상 success).
+D: 트리아지 파생 (api/syscall)
+E: {"schema_version":1,"run_id":"r1","seq":205,"event":"handle.close","cause_seq":204,"context":{"process_id":"p1","thread_id":"t1","code_location":{"va":"0x140001234","module_id":"m1","module_name":"sample.exe","rva":"0x1234"}},"payload":{"owner_process_id":"p1","handle_id":"h10018","result":{"outcome":"success","raw":"0x0","status":"STATUS_SUCCESS"}}}
+===== 시트: 인자 풀기 (행 30) =====
+--- 행 1
+A: 구분
+B: 어디
+C: 설명
+D: json 예시 (arguments[] 한 칸)
+--- 행 2
+A: 예시
+B: api.call · 문자열 인자
+C: 문자열 인자는 decoded에 글자로 푼다.
+D: {"index":0,"name":"lpFileName","raw":"0x14fd20","decoded":{"type":"string","value":"C:\\Users\\user\\AppData\\Local\\Temp\\a.exe"},"direction":"in"}
+--- 행 3
+A: 예시
+B: syscall.call · ObjectAttributes
+C: OBJECT_ATTRIBUTES는 경로(이름)를 푼 값을 decoded에 넣는다.
+D: {"index":2,"name":"ObjectAttributes","raw":"0x14fc80","decoded":{"type":"object_attributes","object_name":"\\??\\C:\\Users\\user\\AppData\\Local\\Temp\\a.exe","attributes":"0x40"},"direction":"in"}
+--- 행 4
+A: 예시
+B: api.call · 쓰기 버퍼
+C: 쓰기·보내기 버퍼는 앞 4096바이트까지 바이트(base64)로 푼다. size = 원래 크기, 잘리면 truncated = true. 어느 버퍼인지는 아래 '바이트를 풀어 줄 쓰기 버퍼' 표.
+D: {"index":1,"name":"lpBuffer","raw":"0x14f000","decoded":{"type":"bytes","size":4,"bytes_base64":"TVqQAA==","truncated":false},"direction":"in"}
+--- 행 5
+A: 예시
+B: handle · out 인자
+C: 핸들이 나오는 모든 자리(in 인자, out 인자의 post_call, 반환값 return.decoded)에 같은 모양으로 쓴다. handle_id = 핸들 값("h" + 16진). object = 에뮬레이터가 아는 대상: 종류 + Windows 객체 이름(키·파일·이름 있는 객체) 또는 id(프로세스·스레드). 모르면 object를 뺀다.
+D: {"index":0,"name":"KeyHandle","raw":"0x14fe40","decoded":{"type":"pointer"},"direction":"out","post_call":{"raw":"0x1c8","decoded":{"type":"handle","handle_id":"h1c8","object":{"type":"key","name":"\\REGISTRY\\USER\\S-1-5-21-1000\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"}}}}
+--- 행 6
+A: 예시
+B: handle · 의사 핸들
+C: 의사 핸들(-1 현재 프로세스, -2 현재 스레드 등)도 대상 정보를 붙인다.
+D: {"index":0,"name":"ProcessHandle","raw":"0xffffffffffffffff","decoded":{"type":"handle","handle_id":"hffffffffffffffff","object":{"type":"process","id":"p1"}},"direction":"in"}
+--- 행 8
+A: 구분
+B: 호출
+C: 꼭 post_call에 풀어 줄 out 인자
+D: 쓰는 곳 (트리아지 파생)
+--- 행 9
+A: out 인자
+B: NtAllocateVirtualMemory
+C: BaseAddress, RegionSize
+D: memory.allocate
+--- 행 10
+A: out 인자
+B: NtFreeVirtualMemory
+C: BaseAddress, RegionSize
+D: memory.free
+--- 행 11
+A: out 인자
+B: NtMapViewOfSection
+C: BaseAddress, ViewSize
+D: memory.map
+--- 행 12
+A: out 인자
+B: NtProtectVirtualMemory
+C: BaseAddress, RegionSize, OldProtection
+D: memory.protection_change
+--- 행 13
+A: out 인자
+B: NtWriteVirtualMemory
+C: NumberOfBytesWritten
+D: memory.write
+--- 행 14
+A: out 인자
+B: NtReadFile · NtWriteFile
+C: IoStatusBlock (옮긴 바이트 수)
+D: file.read · file.write
+--- 행 15
+A: out 인자
+B: NtSuspendThread · NtResumeThread
+C: PreviousSuspendCount
+D: thread.suspend · thread.resume
+--- 행 16
+A: out 인자
+B: NtQueryValueKey
+C: KeyValueInformation (값 형식·데이터)
+D: registry.value_read
+--- 행 17
+A: out 인자
+B: NtEnumerateKey
+C: KeyInformation (하위 키 이름)
+D: registry.enumerate
+--- 행 18
+A: out 인자
+B: NtEnumerateValueKey
+C: KeyValueInformation (값 이름)
+D: registry.enumerate
+--- 행 19
+A: out 인자
+B: 핸들을 돌려주는 syscall
+C: NtCreateFile·NtOpenFile(FileHandle), NtCreateKey·NtOpenKey·NtOpenKeyEx(KeyHandle), NtOpenProcess·NtCreateProcess(Ex)(ProcessHandle), NtCreateUserProcess(ProcessHandle·ThreadHandle), NtCreateThread(Ex)·NtOpenThread(ThreadHandle), NtCreate/OpenEvent·Mutant·Semaphore·Timer, NtCreateIoCompletion, NtCreateNamedPipeFile(FileHandle), NtCreate/OpenSection, NtOpenDirectoryObject, NtOpenProcessToken(Ex)·NtOpenThreadToken(TokenHandle)
+D: handle.acquire 등
+--- 행 20
+A: out 인자
+B: VirtualProtect · VirtualProtectEx
+C: lpflOldProtect
+D: memory.protection_change
+--- 행 21
+A: out 인자
+B: WriteProcessMemory
+C: lpNumberOfBytesWritten
+D: memory.write
+--- 행 22
+A: out 인자
+B: ReadFile · WriteFile
+C: lpNumberOfBytesRead · lpNumberOfBytesWritten
+D: file.read · file.write
+--- 행 23
+A: out 인자
+B: CreateRemoteThread
+C: lpThreadId
+D: thread.create
+--- 행 24
+A: out 인자
+B: RegOpenKeyEx · RegCreateKeyEx
+C: phkResult, (RegCreateKeyEx) lpdwDisposition
+D: registry.key_open · registry.key_create
+--- 행 25
+A: out 인자
+B: CreateProcess
+C: lpProcessInformation (PID·TID·핸들)
+D: process.start
+--- 행 27
+A: 구분
+B: 함수
+C: 버퍼 인자 (길이 인자)
+D: 이벤트
+--- 행 28
+A: 쓰기 버퍼
+B: NtWriteFile · WriteFile
+C: Buffer (Length) · lpBuffer (nNumberOfBytesToWrite)
+D: file.write
+--- 행 29
+A: 쓰기 버퍼
+B: NtWriteVirtualMemory · WriteProcessMemory
+C: Buffer (NumberOfBytesToWrite) · lpBuffer (nSize)
+D: memory.write
+--- 행 30
+A: 쓰기 버퍼
+B: NtSetValueKey · RegSetValueEx · RegSetKeyValue
+C: Data (DataSize) · lpData (cbData)
+D: registry.value_set
+--- 행 31
+A: 쓰기 버퍼
+B: send
+C: buf (len)
+D: network.send
+--- 행 32
+A: 참고
+B: 읽기·받기 버퍼
+C: ReadFile·NtReadFile·recv 등은 바이트를 풀지 않는다. 버퍼 주소(raw)와 실제 길이(out 인자·반환값)만 쓴다. data_flow는 주소로 본다.
+D: file.read · network.receive
+===== 시트: 검토 메모 (행 27) =====
+--- 행 1
+A: 이벤트 스키마 적대적 검토 메모 (2차)
+--- 행 3
+A: 반영한 결정
+B: 내용
+--- 행 4
+A: 공통 키
+B: 최상위 분류 키는 event로 통일. kind는 사용하지 않음.
+--- 행 5
+A: 발행 주체
+B: 원천 실행·CPU·환경·모듈·메모리 관찰은 에뮬레이터가 직접 발행. api.call/syscall.call은 원재료이고, 자원·행위 효과는 트리아지 엔진이 파생함.
+--- 행 6
+A: 중첩 타입
+B: arguments[].decoded.event는 decoded.type으로 변경. payload의 event/context 이름 충돌도 정리함.
+--- 행 7
+A: 식별자
+B: process_id와 thread_id만 공통 식별자로 사용. 가상 pid, tid, ppid는 예시에서 제거함.
+--- 행 8
+A: 실행 종료
+B: run.end는 guest_exit과 guest exit_code만 예시로 유지. last_seq와 instruction_count는 현재 필수 아님.
+--- 행 9
+A: API 해석
+B: GetProcAddress 예시에서 IAT 슬롯을 제거. IAT 기록은 실제 import/delay import 갱신일 때만 허용.
+--- 행 10
+A: 쓰기 후 실행
+B: 실행 주소와 유효한 쓰기 근거의 주소 범위를 일치시킴. layer는 정의 전까지 제거.
+--- 행 11
+A: 스레드 생성·실행
+B: thread.create는 스레드 생성 요청과 결과다. 성공하면 새 스레드 ID·시작 주소·초기 상태가 확정된다(2026-11-03 변경: 실패도 발행, 실패면 thread_id 없음). 최초는 PELdr가, 추가는 NtCreateThreadEx에서 파생한다. thread.start는 최초·추가 모두 PELdr 스케줄러가 첫 실행 대상으로 선택할 때 발행한다.
+--- 행 12
+A: 공통 결과
+B: 효과 이벤트(파생·혼합 45개)는 모두 payload.result = {outcome, raw, status}를 둔다. outcome = success / failure / default(에뮬레이터가 몸통 없이 기본값으로 대답함) / unknown(성공 판정 기준이 없음). raw = 원인 호출의 반환값(16진 문자열), status = NTSTATUS 이름(원인이 syscall일 때만). 값은 원인 호출 이벤트의 return에서 그대로 옮긴다. 원인 호출이 없는 최초 발행분(process.start·thread.create 최초)은 {"outcome":"success"}만 둔다. 호출이 실패해도 효과 이벤트를 발행한다. 호출이 돌려줘야 알 수 있는 칸(handle_id 등)은 success일 때만 넣는다(이벤트별 설명의 "실패하면 빠짐"). 예외: handle.acquire·handle.close는 핸들 장부용이라 성공한 호출에서만 파생한다(outcome 항상 success). 기존 success·found 칸과 network.connect_attempt의 result 글자 값은 없앤다. pending(비동기 완료 전)은 "비동기 I/O"와 함께 정한다. 실패 예: registry.value_set의 "result":{"outcome":"failure","raw":"0xc0000022","status":"STATUS_ACCESS_DENIED"} (2026-11-03)
+--- 행 13
+A: 호출 결과
+B: 원재료 호출에도 같은 outcome을 둔다. syscall.call.return.outcome은 에뮬레이터가 채운다: 몸통 없이 기본값으로 대답했으면 default, 아니면 NT_SUCCESS(raw) 기준 success/failure. 예(기본 대답): "return":{"raw":"0x0","status":"STATUS_SUCCESS","outcome":"default"}. api.call.return.outcome은 에뮬레이터가 기본 대답일 때만 default로 채우고 그 밖에는 비운다. 비어 있으면 트리아지가 성공 판정표(rules/api_success.yml)로 success/failure/unknown을 채운다. run.unsupported는 사유 기록용으로 그대로 발행한다. (2026-11-03)
+--- 행 14
+A: 핸들 정보
+B: 핸들이 나오는 모든 자리(in 인자, out 인자의 post_call, 반환값)에 decoded handle을 둔다. 의사 핸들(-1~-6)도 포함한다. handle_id = 핸들 값("h" + 16진). object = 에뮬레이터가 Windows 핸들 표처럼 아는 대상: 종류 + Windows 객체 이름(키·파일·이름 있는 객체) 또는 id(프로세스·스레드). 경로 모양 정리(HKCU·C:\ 등)는 트리아지가 파생할 때 한다. 닫힌 번호 재사용을 가리는 수명 id는 트리아지 상태 추적기가 붙인다. 트리아지는 핸들 정보와 이력을 상태 추적기에 두고, 룰이 물으면 찾아서 돌려준다. 예시는 '인자 풀기' 시트. (2026-11-03)
+--- 행 15
+A: 시스템 초기화
+B: 시스템 초기화 중 이벤트도 일단 이벤트 로그로 넘긴다 (2026-11-03). 트리아지도 파생 단계에서는 거르지 않는다. phase·entered_from은 파생 이벤트의 context에 그대로 남는다 (2026-11-05 변경, 전에는 트리아지가 phase·entered_from과 NLS 경로로 걸렀다).
+--- 행 16
+A: 인자 이름
+B: arguments[].name은 MS 문서의 인자 이름을 쓴다. API는 Win32 문서 이름(예: hProcess, lpBaseAddress), syscall은 WDK 문서의 NT 이름(예: ProcessHandle, BaseAddress). MS 문서에 없는 함수는 phnt(ntdoc) 이름을 쓴다(예: NtCreateUserProcess, NtCreateThreadEx). A/W 버전은 같은 이름을 쓴다. (2026-11-03)
+--- 행 17
+A: 버퍼
+B: 쓰기·보내기 버퍼('인자 풀기' 시트의 쓰기 버퍼 표)만 바이트를 푼다. 앞 4096바이트까지 bytes_base64에 넣고, size는 원래 크기, 잘리면 truncated = true. 읽기·받기 버퍼는 바이트를 풀지 않는다(data_flow는 버퍼 주소로 본다). sha256은 넣지 않는다. (2026-11-04)
+--- 행 19
+A: 추가 설계 결정 필요
+B: 이유
+--- 행 20
+A: 발행 경계
+B: 트리아지 파생 이벤트에는 최상위 cause_seq를 둬 원재료 호출의 seq를 가리킴. task.*, wmi.*는 v1 미지원이며 향후 에뮬레이터 별도 관찰이 필요.
+--- 행 21
+A: 중복 방지
+B: api.call의 최상위 call_id와 내부 syscall.call의 parent_call_id로 호출 경로를 연결한다. API 경로는 api.call만, 직접 syscall 경로는 syscall.call만 효과 파생의 근거로 사용한다. 속 syscall에는 선택 필드 parent_api(부모 API 이름)를 둘 수 있다. parent_api가 직접 파생 규칙을 가진 API(예: CreateProcess, WriteFile)면 속 syscall은 버리고, 규칙이 없는 API(예: WinExec, CopyFile)면 속 syscall에서 파생한다. 로더·열거 API(LoadLibrary, FindFirstFile, WNet*, GetProcAddress)의 속 syscall도 파생한다 (2026-11-05 변경, 전에는 버렸다). parent_call_id만 있고 parent_api가 없으면 판단할 수 없어 버리고, 부모 표시가 없으면(API 층이 없는 에뮬레이터) 그 syscall에서 파생한다.
+--- 행 22
+A: 비동기 I/O
+B: ReadFile, recv, connect, HTTP 요청은 요청과 완료를 구분해야 함. 완료 이벤트 또는 완료 링크가 필요함.
+--- 행 23
+A: 출력 포인터
+B: arguments[].direction으로 in/out을 구분하고, out 인자는 post_call에 호출 후 역참조한 값만 기록. 필요한 API에만 적용.
+--- 행 24
+A: 핸들 수명
+B: handle.acquire/close는 성공한 원인 호출에서 각각 한 번만 파생. 객체별 이벤트는 같은 핸들 인스턴스를 참조만 함. 인스턴스 키=(run_id, 소유 process_id, handle_id, acquire_seq). 의사 핸들 제외. handle.duplicate는 보류.
+--- 행 25
+A: 노이즈 정책
+B: 명령어 단위 memory.read/write와 PEB·TEB·KUSER 접근은 전량 발행 대신 첫 발생·집계·추적 범위를 정해야 함.
+--- 행 26
+A: 미지원 범위
+B: task.*, wmi.*는 v1 미지원으로 유지. (미지원 호출 표시는 반영한 결정 "호출 결과"로 정함: 호출 이벤트 return.outcome = default + run.unsupported, 2026-11-03)
+--- 행 27
+A: 단계·출처
+B: 원시 api.call·syscall.call의 context.phase는 setup, system_attach, graph_attach, initialized, runtime, shutdown으로 통일한다. context.entered_from.kind는 sample, sample_module, sample_memory, system이며, 모듈 또는 실행 메모리 영역을 근거로 남긴다.

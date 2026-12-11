@@ -1,0 +1,779 @@
+name	layer	sources	refs	mbc	attack
+__p__pgmptr	api	petri-rule	B-HST-007		T1083
+__p__wpgmptr	api	petri-rule	B-HST-007		T1083
+_fwrite	api	petri-rule	B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-045;B-PER-047;B-PER-048;B-PER-060		T1176;T1546;T1546.008;T1546.013;T1547.001;T1547.009;T1574
+_get_pgmptr	api	petri-rule	B-HST-007		T1083
+_get_wpgmptr	api	petri-rule	B-HST-007		T1083
+_mkdir	api	petri-rule	B-HST-018	C0046	
+_rmdir	api	petri-rule	B-HST-019	C0048	
+_wmkdir	api	petri-rule	B-HST-018	C0046	
+_wrename	api	petri-rule	B-PER-029		T1547.009
+_wrmdir	api	petri-rule	B-HST-019	C0048	
+AcquireCredentialsHandle	api	petri-rule	B-DAT-012;B-DAT-034		T1027
+AddAtom	api	petri-rule	B-HST-136		
+AdjustTokenPrivileges	api	petri-rule	B-HST-090		T1134
+ADsOpenObject	api	petri-rule	B-HST-058		T1016
+AttachThreadInput	api	capa	collection/keylog/log-keystrokes.yml		T1056.001
+AttachVirtualDisk	api	petri-rule	B-HST-034	C0056	
+BCryptDecrypt	api	petri-rule	B-DAT-032	C0027;C0031	T1027
+BCryptEncrypt	api	petri-rule	B-DAT-032	C0027;C0031	T1027
+BCryptGenRandom	api	petri-rule	B-DAT-027	C0021.003	
+BCryptHash	api	petri-rule	B-DAT-040	C0029	T1027
+BCryptHashData	api	petri-rule	B-DAT-040	C0029	T1027
+BeginUpdateResource	api	petri-rule	B-ANA-020		T1070
+beginupdateresourcea	api	petri-derive	_API_RULES		
+beginupdateresourcew	api	petri-derive	_API_RULES		
+bind	api	petri-derive;petri-rule	B-COM-035;_API_RULES		
+BitBlt	api	capa	collection/screenshot/capture-screenshot.yml		T1113
+CallNamedPipe	api	petri-rule	B-COM-028;B-COM-031;B-COM-032	C0003.002;C0003.003;C0003.004	
+callnamedpipea	api	petri-derive	_API_RULES		
+callnamedpipew	api	petri-derive	_API_RULES		
+CallNextHookEx	api	capa	collection/keylog/log-keystrokes.yml		T1056.001
+CallWindowProc	api	petri-rule	B-LOD-007	F0015.006	T1620
+capCreateCaptureWindow	api	capa	collection/webcam/capture-webcam-image.yml		T1125
+CertEnumSystemStore	api	petri-rule	B-LOD-007	F0015.006	T1620
+CertEnumSystemStoreLocation	api	petri-rule	B-LOD-007	F0015.006	T1620
+changeserviceconfig2a	api	petri-derive	_API_RULES		
+changeserviceconfig2w	api	petri-derive	_API_RULES		
+changeserviceconfiga	api	petri-derive	_API_RULES		
+changeserviceconfigw	api	petri-derive	_API_RULES		
+CheckRemoteDebuggerPresent	api	petri-rule	B-ANA-007	B0001.002;B0001.031	
+CheckTokenMembership	api	petri-rule	B-HST-117		T1033
+ClearEventLog	api	petri-rule	B-ANA-017;B-HST-052		T1070.001
+CloseClipboard	api	capa	host-interaction/clipboard/open-clipboard.yml		T1115
+CoCreateInstance	api	capa	host-interaction/firewall/modify/access-firewall-policy-via-inetfwpolicy2.yml;host-interaction/firewall/modify/access-firewall-rule-properties-via-inetfwrule.yml		T1518.001
+CommandLineToArgv	api	petri-rule	B-HST-006	E1059	T1059
+connect	api	petri-derive	_API_RULES		
+ConnectNamedPipe	api	petri-derive;petri-rule	B-COM-028;_API_RULES	C0003.002	
+ContinueDebugEvent	api	petri-rule	B-HST-126		T1548.002
+ControlService	api	petri-derive;petri-rule	B-HST-104;B-HST-109;B-HST-113;_API_RULES		T1489;T1543.003
+ControlServiceEx	api	petri-rule	B-HST-104;B-HST-109;B-HST-113		T1489;T1543.003
+controlserviceexa	api	petri-derive	_API_RULES		
+controlserviceexw	api	petri-derive	_API_RULES		
+ConvertThreadToFiber	api	petri-rule	B-LOD-008		
+CopyFile	api	petri-rule	B-HST-017;B-PER-005;B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-037;B-PER-045;B-PER-047;B-PER-048;B-PER-060	C0045	T1176;T1546;T1546.008;T1546.011;T1546.013;T1547.001;T1547.009;T1547.012;T1574
+CopyFile2	api	petri-rule	B-HST-017;B-LOD-005;B-PER-005;B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-037;B-PER-045;B-PER-047;B-PER-048;B-PER-060	C0045	T1176;T1546;T1546.008;T1546.011;T1546.013;T1547.001;T1547.009;T1547.012;T1574
+CopyFileEx	api	petri-rule	B-HST-017;B-PER-005;B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-037;B-PER-045;B-PER-047;B-PER-048;B-PER-060	C0045	T1176;T1546;T1546.008;T1546.011;T1546.013;T1547.001;T1547.009;T1547.012;T1574
+CopyFileTransacted	api	petri-rule	B-HST-017;B-PER-005;B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-037;B-PER-045;B-PER-047;B-PER-048;B-PER-060	C0045	T1176;T1546;T1546.008;T1546.011;T1546.013;T1547.001;T1547.009;T1547.012;T1574
+CreateCompatibleBitmap	api	capa	collection/screenshot/capture-screenshot.yml		T1113
+CreateCompatibleDC	api	capa	collection/screenshot/capture-screenshot.yml		T1113
+CreateDC	api	capa	collection/screenshot/capture-screenshot.yml		T1113
+CreateDesktop	api	capa	host-interaction/gui/switch-active-desktop.yml	B0002	T1622
+CreateDirectory	api	petri-rule	B-HST-018	C0046	
+CreateDirectoryEx	api	petri-rule	B-HST-018	C0046	
+CreateDirectoryTransacted	api	petri-rule	B-HST-018	C0046	
+CreateEvent	api	petri-rule	B-LOD-006		
+CreateFiber	api	petri-rule	B-LOD-008		
+createfilea	api	petri-derive	_API_RULES		
+CreateFileMapping	api	petri-rule	B-HST-081	E1055	T1055
+createfilew	api	petri-derive	_API_RULES		
+CreateIpForwardEntry	api	petri-rule	B-HST-063		
+CreateLogFile	api	petri-rule	B-HST-050;B-HST-137		
+CreateLogMarshallingArea	api	petri-rule	B-HST-050;B-HST-137		
+CreateMailslot	api	petri-rule	B-COM-026	C0003	
+CreateMutex	api	petri-rule	B-HST-055	C0042	
+CreateMutexEx	api	petri-rule	B-HST-055	C0042	
+createnamedpipea	api	petri-derive	_API_RULES		
+createnamedpipew	api	petri-derive	_API_RULES		
+CreatePipe	api	petri-derive;petri-rule	B-COM-029;B-COM-030;_API_RULES	C0003.001	
+CreateProcess	api	petri-rule	B-HST-074	C0017.003	
+createprocessa	api	petri-derive	_API_RULES		
+CreateProcessAsUser	api	petri-rule	B-HST-074	C0017.003	
+CreateProcessInternal	api	petri-rule	B-HST-074	C0017.003	
+createprocessw	api	petri-derive	_API_RULES		
+CreateProcessWithLogon	api	petri-rule	B-HST-074	C0017.003	
+CreateProcessWithToken	api	petri-rule	B-HST-074	C0017.003	
+createremotethread	api	petri-derive	_API_RULES		
+createservicea	api	petri-derive	_API_RULES		
+createservicew	api	petri-derive	_API_RULES		
+CreateThreadpoolWait	api	petri-rule	B-LOD-006		
+CreateTimerQueueTimer	api	petri-rule	B-LOD-007	F0015.006	T1620
+CredEnumerate	api	petri-rule	B-COL-001		T1555.004
+CryptAcquireContext	api	petri-rule	B-DAT-008;B-DAT-013	C0028;C0028.001	T1027
+CryptBinaryToString	api	petri-rule	B-DAT-006		T1027
+CryptCreateHash	api	petri-rule	B-DAT-020;B-DAT-021;B-DAT-036;B-DAT-041	C0029.001;C0029.002	
+CryptDecrypt	api	petri-rule	B-DAT-011	C0027;C0031	T1027
+CryptDeriveKey	api	petri-rule	B-DAT-007;B-DAT-009;B-DAT-016	C0027.001;C0027.004;C0027.009	T1027
+CryptEncrypt	api	petri-rule	B-DAT-011	C0027;C0031	T1027
+CryptEnumOIDInfo	api	petri-rule	B-LOD-007	F0015.006	T1620
+CryptGenKey	api	petri-rule	B-DAT-007;B-DAT-009;B-DAT-016	C0027.001;C0027.004;C0027.009	T1027
+CryptGenRandom	api	petri-rule	B-DAT-027	C0021.003	
+CryptHashData	api	petri-rule	B-DAT-019;B-DAT-039	C0029	
+CryptImportKey	api	petri-rule	B-DAT-007;B-DAT-009;B-DAT-016	C0027.001;C0027.004;C0027.009	T1027
+CryptImportPublicKeyInfo	api	petri-rule	B-DAT-013	C0028.001	
+CryptProtectData	api	petri-rule	B-DAT-010	C0027	T1027
+CryptProtectMemory	api	petri-rule	B-DAT-010	C0027	T1027
+CryptStringToBinary	api	petri-rule	B-DAT-005		T1140
+CryptUnprotectData	api	petri-rule	B-DAT-010	C0027	T1027
+CryptUnprotectMemory	api	petri-rule	B-DAT-010	C0027	T1027
+DbgPrint	api	petri-rule	B-HST-051		
+DecryptMessage	api	petri-rule	B-DAT-029		T1140
+deletefilea	api	petri-derive	_API_RULES		
+deletefilew	api	petri-derive	_API_RULES		
+deleteservice	api	petri-derive	_API_RULES		
+DeleteUrlCacheEntry	api	petri-rule	B-HST-147		
+DeviceIoControl	api	petri-rule	B-COM-037;B-HST-011;B-HST-049;B-HST-167;B-HST-173;B-HST-176;B-HST-192;B-IMP-002;B-IMP-011	C0001.003;E1082;F0014	T1082;T1561.002
+DirectInput8Create	api	capa	collection/keylog/log-keystrokes-via-direct-input.yml		T1056.001
+DirectInputCreateA	api	capa	collection/keylog/log-keystrokes-via-direct-input.yml		T1056.001
+DirectInputCreateEx	api	capa	collection/keylog/log-keystrokes-via-direct-input.yml		T1056.001
+DirectInputCreateW	api	capa	collection/keylog/log-keystrokes-via-direct-input.yml		T1056.001
+dnsquery_a	api	petri-derive	_API_RULES		
+dnsquery_utf8	api	petri-derive	_API_RULES		
+dnsquery_w	api	petri-derive	_API_RULES		
+DPA_Create	api	petri-rule	B-LOD-007	F0015.006	T1620
+DPA_EnumCallback	api	petri-rule	B-LOD-007	F0015.006	T1620
+DPA_SetPtr	api	petri-rule	B-LOD-007	F0015.006	T1620
+DrawState	api	petri-rule	B-LOD-007	F0015.006	T1620
+DSA_Create	api	petri-rule	B-LOD-007	F0015.006	T1620
+DSA_EnumCallback	api	petri-rule	B-LOD-007	F0015.006	T1620
+DSA_InsertItem	api	petri-rule	B-LOD-007	F0015.006	T1620
+DsEnumerateDomainTrusts	api	petri-rule	B-COL-059		T1482
+DsGetDcName	api	petri-rule	B-HST-059		T1016
+DsRoleGetPrimaryDomainInformation	api	petri-rule	B-HST-060		T1016
+DuplicateToken	api	petri-rule	B-HST-130		T1134.001
+DuplicateTokenEx	api	petri-rule	B-HST-130		T1134.001
+ElfClearEventLogFile	api	petri-rule	B-ANA-017		T1070.001
+ElfClearEventLogFileW	api	petri-rule	B-ANA-018		T1562.002
+EmptyClipboard	api	capa	host-interaction/clipboard/write-clipboard-data.yml	E1510	
+EncryptMessage	api	petri-rule	B-DAT-031		T1027
+EndUpdateResource	api	petri-rule	B-ANA-020		T1070
+EnumCalendarInfo	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumCalendarInfoEx	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumChildWindows	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumDateFormats	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumDependentServices	api	petri-rule	B-HST-107		T1007
+EnumDesktops	api	petri-rule	B-HST-042;B-LOD-007	F0015.006	T1010;T1620
+EnumDesktopWindows	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumDeviceDrivers	api	petri-rule	B-COL-067		T1652
+EnumDirTree	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumDisplayMonitors	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumerateLoadedModules	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumLanguageGroupLocales	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumProcesses	api	petri-rule	B-HST-091		T1057
+EnumProcessModules	api	petri-rule	B-HST-091		T1057
+EnumProcessModulesEx	api	petri-rule	B-HST-091		T1057
+EnumPwrSchemes	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumResourceTypes	api	petri-rule	B-HST-042;B-LOD-007	F0015.006	T1010;T1620
+EnumServicesStatus	api	petri-rule	B-HST-107		T1007
+EnumServicesStatusEx	api	petri-rule	B-HST-107		T1007
+EnumSystemCodePages	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumSystemFirmwareTables	api	petri-rule	B-HST-165		
+EnumSystemGeoID	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumSystemGeoNames	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumSystemLanguageGroups	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumSystemLocales	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumThreadWindows	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumTimeFormats	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumUILanguages	api	petri-rule	B-LOD-007	F0015.006	T1620
+EnumWindows	api	petri-rule	B-HST-042;B-LOD-007	F0015.006	T1010;T1620
+EnumWindowStations	api	petri-rule	B-HST-042;B-LOD-007	F0015.006	T1010;T1620
+EqualSid	api	petri-rule	B-HST-142		
+EvtClearLog	api	petri-rule	B-ANA-016;B-ANA-017		T1070.001
+EvtOpenSession	api	petri-rule	B-ANA-016		T1070.001
+ExitWindowsEx	api	petri-derive;petri-rule	B-HST-071;_API_RULES		T1529
+ExpandEnvironmentStrings	api	petri-rule	B-HST-013;B-HST-014	C0034;E1082	T1082
+FCIAddFile	api	petri-rule	B-DAT-003	C0024	T1560.002
+FCICreate	api	petri-rule	B-LIB-004		
+FCIDestroy	api	petri-rule	B-DAT-003	C0024	T1560.002
+FCIFlushCabinet	api	petri-rule	B-DAT-003	C0024	T1560.002
+FCIFlushFolder	api	petri-rule	B-DAT-003	C0024	T1560.002
+FDICopy	api	petri-rule	B-DAT-004	C0025	T1140
+FDICreate	api	petri-rule	B-LIB-005		
+FDIDestroy	api	petri-rule	B-DAT-004	C0025	T1140
+FileTimeToLocalFileTime	api	petri-rule	B-ANA-024		T1070.006
+FilterFindFirst	api	petri-rule	B-HST-039		
+FilterFindNext	api	petri-rule	B-HST-039		
+FilterUnload	api	petri-rule	B-HST-040		
+FindFirstFile	api	petri-rule	B-HST-022	E1083	T1083
+FindFirstFileEx	api	petri-rule	B-HST-022	E1083	T1083
+FindFirstFileName	api	petri-rule	B-HST-022	E1083	T1083
+FindFirstFileNameTransacted	api	petri-rule	B-HST-022	E1083	T1083
+FindFirstFileTransacted	api	petri-rule	B-HST-022	E1083	T1083
+FindFirstUrlCacheEntry	api	petri-rule	B-HST-163		
+FindNextFile	api	petri-rule	B-HST-022	E1083	T1083
+FindNextFileName	api	petri-rule	B-HST-022	E1083	T1083
+FindWindow	api	capa	host-interaction/gui/window/find/find-graphical-window.yml		T1010
+FindWindowEx	api	capa	host-interaction/gui/window/find/find-graphical-window.yml		T1010
+FltRegisterFilter	api	capa	host-interaction/filter/register-minifilter-driver.yml	C0037.001	
+FltStartFiltering	api	capa	host-interaction/filter/start-minifilter-driver.yml	C0023.001	
+FreeLibrary	api	petri-rule	B-CMP-001		
+FtpCreateDirectory	api	petri-rule	B-COM-048	C0004.002	
+FtpDeleteFile	api	petri-rule	B-COM-048	C0004.002	
+FtpGetCurrentDirectory	api	petri-rule	B-COM-048	C0004.002	
+FtpGetFile	api	petri-rule	B-COM-048	C0004.002	
+FtpGetFileSize	api	petri-rule	B-COM-048	C0004.002	
+FtpOpenFile	api	petri-rule	B-COM-048	C0004.002	
+FtpPutFile	api	petri-rule	B-COM-005	C0004.001;C0004.002	
+FtpRemoveDirectory	api	petri-rule	B-COM-048	C0004.002	
+FtpRenameFile	api	petri-rule	B-COM-048	C0004.002	
+FtpSetCurrentDirectory	api	petri-rule	B-COM-048	C0004.002	
+FwpmFilterAdd0	api	petri-rule	B-HST-067		T1565.002
+FwpmFilterCreateEnumHandle0	api	petri-rule	B-HST-066		
+FwpmFilterDeleteById0	api	petri-rule	B-HST-065		T1562.004;T1565.002
+FwpmFilterDeleteByKey0	api	petri-rule	B-HST-065		T1562.004;T1565.002
+FwpmFilterEnum0	api	petri-rule	B-HST-066		
+FwpsCopyStreamDataToBuffer0	api	capa	host-interaction/network/traffic/copy/copy-network-traffic.yml		T1040
+FwpsStreamInjectAsync0	api	capa	communication/socket/tcp/send/send-tcp-data-via-wfp-api.yml	C0001.014	
+fwrite	api	petri-rule	B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-045;B-PER-047;B-PER-048;B-PER-060		T1176;T1546;T1546.008;T1546.013;T1547.001;T1547.009;T1574
+GetAdaptersAddresses	api	petri-rule	B-COL-060;B-HST-056		T1016;T1082
+GetAdaptersInfo	api	petri-rule	B-HST-062		T1016
+getaddrinfo	api	petri-derive	_API_RULES		
+getaddrinfoexa	api	petri-derive	_API_RULES		
+getaddrinfoexw	api	petri-derive	_API_RULES		
+getaddrinfow	api	petri-derive	_API_RULES		
+GetAllUsersProfileDirectory	api	petri-rule	B-HST-023	E1083	T1083
+GetAppContainerFolderPath	api	petri-rule	B-HST-023	E1083	T1083
+GetAsyncKeyState	api	capa	collection/keylog/log-keystrokes-via-polling.yml;collection/keylog/log-keystrokes.yml	F0002.002	T1056.001
+GetClipboardData	api	capa	host-interaction/clipboard/read-clipboard-data.yml		T1115
+GetCommandLine	api	petri-rule	B-HST-006	E1059	T1059
+GetComputerName	api	petri-rule	B-HST-069	E1082	T1082
+GetComputerNameEx	api	petri-rule	B-HST-069	E1082	T1082
+GetComputerObjectName	api	petri-rule	B-HST-069	E1082	T1082
+GetCurrentDirectory	api	petri-rule	B-HST-023	E1083	T1083
+GetCurrentProcess	api	petri-rule	B-ANA-033	B0001.012	
+GetDC	api	capa	collection/screenshot/capture-screenshot.yml		T1113
+GetDefaultUserProfileDirectory	api	petri-rule	B-HST-023	E1083	T1083
+GetDesktopWindow	api	capa	collection/screenshot/capture-screenshot.yml		T1113
+GetDIBits	api	capa	collection/screenshot/capture-screenshot.yml		T1113
+GetDiskFreeSpace	api	petri-rule	B-HST-049	E1082	T1082
+GetDiskFreeSpaceEx	api	petri-rule	B-HST-049	E1082	T1082
+GetDriveType	api	petri-rule	B-HST-048	E1082	T1082
+getenv	api	petri-rule	B-CMP-002;B-HST-013;B-HST-014	C0034;E1082	T1082
+GetEnvironmentStrings	api	petri-rule	B-HST-013;B-HST-014	C0034;E1082	T1082
+GetEnvironmentVariable	api	petri-rule	B-HST-013;B-HST-014	C0034;E1082	T1082
+GetExtendedTcpTable	api	petri-rule	B-COL-068		
+GetExtendedUdpTable	api	petri-rule	B-COL-069		
+GetFileAttributes	api	petri-rule	B-ANA-035;B-HST-026	B0009;C0049	T1497.001
+GetFileSize	api	petri-rule	B-HST-027	E1083	T1083
+GetFileSizeEx	api	petri-rule	B-HST-027	E1083	T1083
+GetFileTime	api	petri-rule	B-ANA-024		T1070.006
+GetFileVersionInfo	api	petri-rule	B-HST-028	E1083	T1083
+GetFileVersionInfoEx	api	petri-rule	B-HST-028	E1083	T1083
+GetFirmwareEnvironmentVariable	api	petri-rule	B-HST-002		T1542.001
+GetFirmwareEnvironmentVariableEx	api	petri-rule	B-HST-002		T1542.001
+GetForegroundWindow	api	capa	host-interaction/gui/window/get-text/get-graphical-window-text.yml	E1010	
+GetForgroundWindow	api	capa	collection/keylog/log-keystrokes.yml		T1056.001
+GetGeoInfo	api	petri-rule	B-COL-054		T1614
+gethostbyname	api	petri-derive	_API_RULES		
+gethostname	api	petri-rule	B-HST-069	E1082	T1082
+GetIfTable	api	petri-rule	B-HST-062		T1016
+GetIpForwardTable	api	petri-rule	B-HST-064		T1016
+GetIpForwardTable2	api	petri-rule	B-HST-064		T1016
+GetKeyboardLayout	api	capa	host-interaction/hardware/keyboard/get-keyboard-layout.yml		T1614.001
+GetKeyboardLayoutList	api	capa	host-interaction/hardware/keyboard/get-keyboard-layout.yml		T1614.001
+GetKeyboardLayoutName	api	capa	host-interaction/hardware/keyboard/get-keyboard-layout.yml		T1614.001
+GetKeyboardState	api	capa	collection/keylog/log-keystrokes-via-polling.yml	F0002.002	T1056.001
+GetKeyNameText	api	capa	collection/keylog/log-keystrokes-via-polling.yml;collection/keylog/log-keystrokes.yml	F0002.002	T1056.001
+GetKeyState	api	capa	collection/keylog/log-keystrokes-via-polling.yml;collection/keylog/log-keystrokes.yml	F0002.002	T1056.001
+GetLastError	api	petri-rule	B-ANA-008	B0001.016	
+GetLocaleInfo	api	petri-rule	B-COL-054		T1614
+GetLocaleInfoEx	api	petri-rule	B-COL-054		T1614
+GetLogicalDrives	api	petri-rule	B-HST-048	E1082	T1082
+GetLogicalDriveStrings	api	petri-rule	B-HST-048	E1082	T1082
+GetMailslotInfo	api	petri-rule	B-COM-027	C0003	
+GetModuleHandle	api	petri-rule	B-ANA-002;B-ANA-015;B-HST-080	B0004;B0007;B0009	T1055.001;T1497.001
+GetModuleHandleEx	api	petri-rule	B-HST-080		T1055.001
+getnameinfo	api	petri-rule	B-COM-004	C0011.001	
+GetNativeSystemInfo	api	petri-rule	B-HST-070		T1082
+GetNetworkParams	api	petri-rule	B-HST-168		T1016
+GetPrivateProfileInt	api	petri-rule	B-COL-066;B-HST-033	C0051	T1552.004
+GetPrivateProfileSection	api	petri-rule	B-COL-066;B-HST-033	C0051	T1552.004
+GetPrivateProfileSectionNames	api	petri-rule	B-COL-066;B-HST-033	C0051	T1552.004
+GetPrivateProfileString	api	petri-rule	B-COL-066;B-HST-033	C0051	T1552.004
+GetPrivateProfileStruct	api	petri-rule	B-COL-066;B-HST-033	C0051	T1552.004
+GetProcessImageFileName	api	petri-rule	B-HST-170		
+GetProductInfo	api	petri-rule	B-LIB-010		
+GetProfilesDirectory	api	petri-rule	B-HST-023	E1083	T1083
+GetShellWindow	api	capa	host-interaction/process/list/get-explorer-pid.yml		T1057
+getsockname	api	petri-rule	B-COM-054;B-HST-056		T1016
+GetSystemDefaultUILanguage	api	petri-rule	B-TGT-002		T1614.001
+GetSystemDirectory	api	petri-rule	B-HST-023	E1083	T1083
+GetSystemFirmwareTable	api	petri-rule	B-HST-046		T1592.003
+GetSystemInfo	api	petri-rule	B-HST-070		T1082
+GetSystemMetrics	api	capa	collection/screenshot/capture-screenshot.yml		T1113
+GetSystemTime	api	petri-rule	B-ANA-024		T1070.006
+GetSystemTimeAsFileTime	api	petri-rule	B-ANA-024		T1070.006
+GetSystemWow64Directory	api	petri-rule	B-HST-023	E1083	T1083
+GetTempFileName	api	petri-rule	B-HST-023	E1083	T1083
+GetTempPath	api	petri-rule	B-HST-023	E1083	T1083
+GetThreadContext	api	petri-rule	B-HST-078		T1055.003;T1620
+GetTokenInformation	api	petri-rule	B-HST-175		
+GetUserDefaultLangID	api	petri-rule	B-TGT-002		T1614.001
+GetUserDefaultUILanguage	api	petri-rule	B-TGT-002		T1614.001
+GetUserGeoID	api	petri-rule	B-COL-054		T1614
+GetUserName	api	petri-rule	B-HST-116		T1033;T1087
+GetUserNameEx	api	petri-rule	B-HST-116		T1033;T1087
+GetUserProfileDirectory	api	petri-rule	B-HST-023	E1083	T1083
+GetVersion	api	petri-rule	B-LIB-010		
+GetVersionEx	api	petri-rule	B-LIB-010		
+GetVirtualDiskPhysicalPath	api	petri-rule	B-HST-034	C0056	
+GetVolumeInformation	api	petri-rule	B-HST-048	E1082	T1082
+GetVolumeNameForVolumeMountPoint	api	petri-rule	B-HST-048	E1082	T1082
+GetVolumePathNamesForVolumeName	api	petri-rule	B-HST-048	E1082	T1082
+GetWindowDC	api	capa	collection/screenshot/capture-screenshot.yml		T1113
+GetWindowLongPtr	api	capa	host-interaction/gui/window/hide/hide-graphical-window-from-taskbar.yml		T1564.003
+GetWindowsDirectory	api	petri-rule	B-ANA-025;B-HST-023	B0007.005;E1083	T1083;T1497.001
+GetWindowText	api	capa	host-interaction/gui/window/get-text/get-graphical-window-text.yml	E1010	
+GetWindowThreadProcessId	api	capa	host-interaction/process/list/get-explorer-pid.yml		T1057
+GetWriteWatch	api	petri-rule	B-ANA-011	B0001.010	
+GlobalAddAtom	api	petri-rule	B-HST-136		
+GlobalAddAtomEx	api	petri-rule	B-HST-136		
+GlobalAlloc	api	capa	host-interaction/clipboard/read-clipboard-data.yml		T1115
+GlobalLock	api	capa	host-interaction/clipboard/read-clipboard-data.yml		T1115
+GlobalMemoryStatus	api	petri-rule	B-HST-047		T1082
+GlobalMemoryStatusEx	api	petri-rule	B-HST-047		T1082
+GlobalUnlock	api	capa	host-interaction/clipboard/read-clipboard-data.yml		T1115
+GrayString	api	petri-rule	B-LOD-007	F0015.006	T1620
+HeapCreate	api	petri-rule	B-LOD-010	C0007	
+HttpAddUrl	api	petri-rule	B-COM-072		
+HttpAddUrlToUrlGroup	api	petri-rule	B-COM-072		
+HttpInitialize	api	petri-rule	B-COM-022	C0002.018	
+HttpOpenRequest	api	petri-rule	B-COM-015	C0002.003	
+httpopenrequesta	api	petri-derive	_API_RULES		
+httpopenrequestw	api	petri-derive	_API_RULES		
+HttpQueryInfo	api	petri-rule	B-COM-010;B-COM-016;B-COM-051;B-COM-052;B-COM-053	C0002;C0002.014;C0002.017	
+HttpReceiveHttpRequest	api	petri-rule	B-COM-020	C0002.015	
+HttpReceiveRequestEntityBody	api	petri-rule	B-COM-020	C0002.015	
+HttpSendHttpResponse	api	petri-rule	B-COM-021	C0002.016	
+httpsendrequesta	api	petri-derive	_API_RULES		
+httpsendrequestexa	api	petri-derive	_API_RULES		
+httpsendrequestexw	api	petri-derive	_API_RULES		
+httpsendrequestw	api	petri-derive	_API_RULES		
+HttpSendResponseEntityBody	api	petri-rule	B-COM-021	C0002.016	
+Icmp6SendEcho2	api	petri-rule	B-COM-024	C0014.002	
+IcmpSendEcho	api	petri-rule	B-COM-024	C0014.002	
+IcmpSendEcho2	api	petri-rule	B-COM-024	C0014.002	
+IcmpSendEcho2Ex	api	petri-rule	B-COM-024	C0014.002	
+ImmEnumInputContext	api	petri-rule	B-LOD-007	F0015.006	T1620
+ImpersonateLoggedOnUser	api	petri-rule	B-HST-129		T1548.002
+inet_pton	api	petri-rule	B-COM-025		
+InitiateShutdown	api	petri-rule	B-HST-071		T1529
+initiateshutdowna	api	petri-derive	_API_RULES		
+initiateshutdownw	api	petri-derive	_API_RULES		
+InitiateSystemShutdown	api	petri-rule	B-HST-071		T1529
+initiatesystemshutdowna	api	petri-derive	_API_RULES		
+InitiateSystemShutdownEx	api	petri-rule	B-HST-071		T1529
+initiatesystemshutdownexa	api	petri-derive	_API_RULES		
+initiatesystemshutdownexw	api	petri-derive	_API_RULES		
+initiatesystemshutdownw	api	petri-derive	_API_RULES		
+InternetConnect	api	petri-rule	B-COM-006;B-COM-015	C0002.003;C0002.009	
+internetconnecta	api	petri-derive	_API_RULES		
+internetconnectw	api	petri-derive	_API_RULES		
+InternetCrackUrl	api	petri-rule	B-COM-057		
+InternetOpen	api	petri-rule	B-COL-058;B-COM-008	C0002.012	T1016
+internetopenurla	api	petri-derive	_API_RULES		
+internetopenurlw	api	petri-derive	_API_RULES		
+InternetQueryDataAvailable	api	petri-rule	B-COM-058		
+InternetReadFile	api	petri-derive;petri-rule	B-COL-058;B-COM-012;_API_RULES	C0002.017	T1016
+InternetReadFileEx	api	petri-rule	B-COM-012	C0002.017	
+InternetWriteFile	api	petri-derive;petri-rule	B-COM-014;_API_RULES	C0002.005	
+ioctlsocket	api	petri-rule	B-COM-042	C0001.001	
+IsUserAnAdmin	api	petri-rule	B-HST-115		T1033
+IsWindowVisible	api	capa	host-interaction/gui/window/get-text/get-graphical-window-text.yml	E1010	
+K32EnumProcesses	api	petri-rule	B-HST-091		T1057
+K32EnumProcessModules	api	petri-rule	B-HST-091		T1057
+K32EnumProcessModulesEx	api	petri-rule	B-HST-091		T1057
+K32GetProcessImageFileName	api	petri-rule	B-HST-170		
+KeStackAttachProcess	api	capa	host-interaction/process/inject/attach-user-process-memory.yml	E1055	T1055
+KeUnstackDetachProcess	api	capa	host-interaction/process/inject/attach-user-process-memory.yml	E1055	T1055
+keybd_event	api	capa	collection/keylog/log-keystrokes.yml		T1056.001
+LdrAccessResource	api	petri-rule	B-EXE-001		
+LdrCallEnclave	api	petri-rule	B-LOD-007	F0015.006	T1620
+LineDDA	api	petri-rule	B-LOD-007	F0015.006	T1620
+listen	api	petri-derive	_API_RULES		
+LoadLibrary	api	petri-rule	B-CMP-001;B-EXP-002		
+LoadLibraryEx	api	petri-rule	B-EXP-002		
+LoadResource	api	petri-rule	B-EXE-001		
+LoadUserProfile	api	petri-rule	B-HST-130		T1134.001
+LockResource	api	petri-rule	B-EXE-001		
+LockWorkStation	api	capa	host-interaction/gui/session/lock/lock-the-desktop.yml		T1499
+LogonUser	api	petri-rule	B-HST-130		T1134.001
+LookupAccountName	api	petri-rule	B-HST-118		T1087
+LsaAddAccountRights	api	petri-rule	B-HST-183		
+LsaEnumerateLogonSessions	api	petri-rule	B-HST-114		T1087
+LsaLookupNames	api	petri-rule	B-HST-118		T1087
+LsaLookupNames2	api	petri-rule	B-HST-118		T1087
+LZCopy	api	petri-rule	B-HST-017;B-PER-005;B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-037;B-PER-045;B-PER-047;B-PER-048;B-PER-060	C0045	T1176;T1546;T1546.008;T1546.011;T1546.013;T1547.001;T1547.009;T1547.012;T1574
+MapVirtualKey	api	capa	collection/keylog/log-keystrokes.yml		T1056.001
+mciSendString	api	petri-rule	B-COL-056		T1123
+MiniDumpWriteDump	api	petri-rule	B-HST-076	C0052	
+Module32First	api	petri-rule	B-HST-091		T1057
+Module32Next	api	petri-rule	B-HST-091		T1057
+MoveFile	api	petri-rule	B-PER-029		T1547.009
+movefilea	api	petri-derive	_API_RULES		
+MoveFileEx	api	petri-rule	B-PER-029		T1547.009
+movefileexa	api	petri-derive	_API_RULES		
+movefileexw	api	petri-derive	_API_RULES		
+MoveFileTransacted	api	petri-rule	B-PER-029		T1547.009
+movefilew	api	petri-derive	_API_RULES		
+MoveFileWithProgress	api	petri-rule	B-PER-029		T1547.009
+MsgWaitForMultipleObjects	api	petri-rule	B-LIB-009	B0003.003	
+MsgWaitForMultipleObjectsEx	api	petri-rule	B-LIB-009	B0003.003	
+NetGetDCName	api	petri-rule	B-HST-059		T1016
+NetGroupAdd	api	petri-rule	B-HST-133		T1098
+NetGroupAddUser	api	petri-rule	B-HST-134		T1098
+NetGroupDel	api	petri-rule	B-HST-152		T1098
+NetGroupDelUser	api	petri-rule	B-HST-151		T1098
+NetGroupEnum	api	petri-rule	B-HST-180		T1069
+NetGroupGetUsers	api	petri-rule	B-HST-181		T1069
+NetGroupSetUsers	api	petri-rule	B-HST-134		T1098
+NetLocalGroupAdd	api	petri-rule	B-HST-133		T1098
+NetLocalGroupAddMember	api	petri-rule	B-HST-134		T1098
+NetLocalGroupAddMembers	api	petri-rule	B-HST-134		T1098
+NetLocalGroupDel	api	petri-rule	B-HST-152		T1098
+NetLocalGroupDelMember	api	petri-rule	B-HST-151		T1098
+NetLocalGroupDelMembers	api	petri-rule	B-HST-151		T1098
+NetLocalGroupEnum	api	petri-rule	B-HST-180		T1069
+NetLocalGroupGetMembers	api	petri-rule	B-HST-181		T1069
+NetServerEnum	api	petri-rule	B-HST-178		T1016.001
+NetUserAdd	api	petri-rule	B-HST-135		T1136
+NetUserChangePassword	api	petri-rule	B-HST-141		T1098
+NetUserDel	api	petri-rule	B-HST-153		T1531
+NetUserEnum	api	petri-rule	B-HST-182		T1087
+NetUserGetGroups	api	petri-rule	B-HST-179		T1087
+NetUserGetLocalGroups	api	petri-rule	B-HST-179		T1087
+NotifyAddrChange	api	petri-rule	B-HST-184		T1016
+NtCreateDirectoryObject	api	petri-rule	B-HST-018	C0046	
+NtCreateMutant	api	petri-rule	B-HST-055	C0042	
+NtCreateProcess	api	petri-rule	B-HST-131;B-PER-009;B-PER-056		T1047;T1053.002;T1197
+NtCreateProcessEx	api	petri-rule	B-HST-074;B-HST-131;B-PER-009;B-PER-056	C0017.003	T1047;T1053.002;T1197
+NtCreateSection	api	petri-rule	B-HST-083;B-LIB-008		
+NtCreateThreadEx	api	petri-rule	B-HST-146	B0002	T1622
+NtDelayExecution	api	petri-rule	B-LIB-009	B0003.003	
+NtDuplicateToken	api	petri-rule	B-HST-129		T1548.002
+NtEnumerateSystemEnvironmentValuesEx	api	petri-rule	B-HST-002		T1542.001
+NtFilterToken	api	petri-rule	B-HST-129		T1548.002
+NtLoadDriver	api	petri-rule	B-HST-010	C0037	T1543.003
+NtOpenDirectoryObject	api	petri-rule	B-HST-022	E1083	T1083
+NtOpenMutant	api	petri-rule	B-HST-055	C0042	
+NtOpenProcessToken	api	petri-rule	B-HST-129		T1548.002
+NtOpenSection	api	petri-rule	B-LIB-008		
+NtOpenThread	api	petri-rule	B-LIB-013	C0066	
+NtQueryDirectoryFile	api	petri-rule	B-HST-026	C0049	
+NtQueryDirectoryObject	api	petri-rule	B-HST-022	E1083	T1083
+NtQueryInformationFile	api	petri-rule	B-HST-026	C0049	
+NtQueryInformationProcess	api	petri-rule	B-ANA-013;B-ANA-033;B-ANA-037	B0001.012	
+NtQueryKey	api	petri-rule	B-COL-067;B-HST-100	C0036.005	T1012;T1652
+NtQueryLicenseValue	api	petri-rule	B-ANA-036		T1497.001
+NtQueryMutant	api	petri-rule	B-HST-054	C0043	
+NtQuerySystemEnvironmentValue	api	petri-rule	B-HST-002		T1542.001
+NtQuerySystemEnvironmentValueEx	api	petri-rule	B-HST-002		T1542.001
+NtQuerySystemInformation	api	petri-rule	B-ANA-038;B-EXP-001;B-HST-070;B-HST-086	B0001	T1057;T1082;T1518
+NtQuerySystemInformationEx	api	petri-rule	B-ANA-038;B-HST-070;B-HST-086	B0001	T1057;T1082;T1518
+NtSetInformationFile	api	petri-rule	B-HST-029;B-HST-083	C0050	T1222
+NtSetInformationKey	api	petri-rule	B-HST-093		T1112
+NtSetInformationThread	api	petri-rule	B-ANA-014	B0002	T1622
+NtSetInformationToken	api	petri-rule	B-HST-129		T1548.002
+NtSetSystemInformation	api	petri-rule	B-HST-010	C0037	T1543.003
+NtUnloadDriver	api	petri-rule	B-HST-012		T1543.003
+NtWriteFile	api	petri-rule	B-HST-083;B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-045;B-PER-047;B-PER-048;B-PER-060		T1176;T1546;T1546.008;T1546.013;T1547.001;T1547.009;T1574
+ObfDereferenceObject	api	capa	host-interaction/process/list/find-process-by-pid.yml		T1057
+ObtainUserAgentString	api	petri-rule	B-COM-019	C0002	
+OpenBackupEventLog	api	petri-rule	B-HST-052		
+OpenClipboard	api	capa	host-interaction/clipboard/open-clipboard.yml		T1115
+OpenDesktop	api	capa	host-interaction/hardware/keyboard/simulate-ctrl-alt-del.yml	C0057.001	
+OpenEventLog	api	petri-rule	B-HST-052		
+OpenEventLogA	api	petri-rule	B-ANA-018		T1562.002
+OpenInputDesktop	api	capa	host-interaction/hardware/keyboard/simulate-ctrl-alt-del.yml	C0057.001	
+OpenMutex	api	petri-rule	B-HST-055	C0042	
+openprocess	api	petri-derive	_API_RULES		
+OpenProcessToken	api	petri-rule	B-HST-130		T1134.001
+openscmanagera	api	petri-derive	_API_RULES		
+openscmanagerw	api	petri-derive	_API_RULES		
+OpenService	api	petri-rule	B-LIB-011		
+openservicea	api	petri-derive	_API_RULES		
+openservicew	api	petri-derive	_API_RULES		
+OpenThread	api	petri-rule	B-LIB-013	C0066	
+OpenVirtualDisk	api	petri-rule	B-HST-034	C0056	
+ORCreateHive	api	petri-rule	B-HST-094	C0036.004	T1112
+ORCreateKey	api	petri-rule	B-HST-094	C0036.004	T1112
+ORDeleteKey	api	petri-rule	B-HST-148	C0036.002;C0036.007	T1112
+ORDeleteValue	api	petri-rule	B-HST-148	C0036.002;C0036.007	T1112
+ORGetValue	api	petri-rule	B-HST-102	C0036.006	T1012
+OROpenHive	api	petri-rule	B-HST-099	C0036.003	
+OROpenKey	api	petri-rule	B-HST-099	C0036.003	
+ORSetValue	api	petri-rule	B-HST-103	C0036.001	T1112
+OutputDebugString	api	petri-rule	B-ANA-008;B-HST-051	B0001.016	
+PathFileExists	api	petri-rule	B-HST-021	E1083	T1083
+PeekNamedPipe	api	petri-rule	B-COM-003	B0022.001	T1059.003
+PostMessage	api	capa	host-interaction/hardware/keyboard/simulate-ctrl-alt-del.yml;host-interaction/process/inject/inject-shellcode-using-extra-window-memory.yml;host-interaction/process/inject/inject-shellcode-using-window-subclass-procedure.yml	C0057.001;E1055	T1055;T1055.011
+Process32First	api	petri-rule	B-HST-087		T1057;T1518
+Process32Next	api	petri-rule	B-HST-087		T1057;T1518
+ProcessIdToSessionId	api	petri-rule	B-HST-085		T1057
+PsLookupProcessByProcessId	api	capa	host-interaction/process/list/find-process-by-pid.yml		T1057
+PssCaptureSnapshot	api	petri-rule	B-HST-140		
+PssQuerySnapshot	api	petri-rule	B-HST-140		
+PssWalkSnapshot	api	petri-rule	B-HST-140		
+QueryContextAttributes	api	petri-rule	B-DAT-035		T1027
+QueryDosDevice	api	petri-rule	B-HST-048	E1082	T1082
+QueryInformationJobObject	api	petri-rule	B-ANA-012	B0001	
+QueryPerformanceCounter	api	petri-rule	B-ANA-010	B0001.033	
+QueryServiceConfig2A	api	petri-rule	B-HST-110		T1007
+QueryServiceConfigA	api	petri-rule	B-HST-110		T1007
+QueryServiceStatus	api	petri-rule	B-HST-111		T1007
+QueryServiceStatusEx	api	petri-rule	B-HST-111		T1007
+ReadConsoleOutputCharacter	api	petri-rule	B-HST-008	C0033	
+readfile	api	petri-derive	_API_RULES		
+ReadLogRecord	api	petri-rule	B-HST-050		
+ReadNextLogRecord	api	petri-rule	B-HST-050		
+ReadProcessMemory	api	petri-derive;petri-rule	B-HST-187;_API_RULES		
+recv	api	petri-derive	_API_RULES		
+recvfrom	api	petri-derive	_API_RULES		
+regcreatekeyexa	api	petri-derive	_API_RULES		
+regcreatekeyexw	api	petri-derive	_API_RULES		
+RegisterHotKey	api	capa	collection/keylog/log-keystrokes.yml		T1056.001
+RegisterRawInputDevices	api	capa	collection/keylog/register-raw-input-devices.yml		T1056.001
+RegisterWaitForSingleObject	api	petri-rule	B-LIB-009	B0003.003	
+regopenkeyexa	api	petri-derive	_API_RULES		
+regopenkeyexw	api	petri-derive	_API_RULES		
+RegQueryInfoKeyA	api	petri-rule	B-COL-067;B-HST-100	C0036.005	T1012;T1652
+regsetkeyvaluea	api	petri-derive	_API_RULES		
+regsetkeyvaluew	api	petri-derive	_API_RULES		
+regsetvalueexa	api	petri-derive	_API_RULES		
+regsetvalueexw	api	petri-derive	_API_RULES		
+RemoveDirectory	api	petri-rule	B-HST-019	C0048	
+RemoveDirectoryTransacted	api	petri-rule	B-HST-019	C0048	
+rename	api	petri-rule	B-PER-029		T1547.009
+ReportEvent	api	petri-rule	B-HST-052		
+ReserveAndAppendLog	api	petri-rule	B-HST-137		
+ReserveAndAppendLogAligned	api	petri-rule	B-HST-137		
+RmGetList	api	petri-rule	B-HST-164		
+RmRegisterResources	api	petri-rule	B-HST-164		
+RmStartSession	api	petri-rule	B-HST-145		
+RpcServerListen	api	petri-rule	B-COM-055		
+RtlAdjustPrivilege	api	petri-rule	B-HST-089;B-HST-132		T1134
+RtlCheckRegistryKey	api	petri-rule	B-COL-067;B-HST-100	C0036.005	T1012;T1652
+RtlCompressBuffer	api	petri-rule	B-DAT-002	C0024	T1560.002
+RtlCompressBufferLZNT1	api	petri-rule	B-DAT-002	C0024	T1560.002
+RtlDecompressBuffer	api	petri-rule	B-DAT-002	C0024	T1560.002
+RtlDecompressBufferEx	api	petri-rule	B-DAT-002	C0024	T1560.002
+RtlDecompressBufferEx2	api	petri-rule	B-DAT-002	C0024	T1560.002
+RtlGetNativeSystemInformation	api	petri-rule	B-HST-070		T1082
+RtlGetNtVersionNumbers	api	petri-rule	B-LIB-010		
+RtlGetVersion	api	petri-rule	B-LIB-010		
+RtlImageNtHeader	api	petri-rule	B-LOD-001		T1129
+RtlImageNtHeaderEx	api	petri-rule	B-LOD-001		T1129
+RtlRegisterWait	api	petri-rule	B-LOD-007	F0015.006	T1620
+SearchPath	api	petri-rule	B-HST-189		T1083
+select	api	petri-rule	B-COM-038	C0001.012	T1016
+send	api	petri-derive	_API_RULES		
+SendMessage	api	capa	collection/webcam/capture-webcam-image.yml;host-interaction/gui/window/get-text/get-graphical-window-text.yml	E1010	T1125
+SendNotifyMessage	api	capa	host-interaction/process/inject/inject-shellcode-using-extra-window-memory.yml;host-interaction/process/inject/inject-shellcode-using-window-subclass-procedure.yml	E1055	T1055;T1055.011
+sendto	api	petri-derive	_API_RULES		
+SetClipboardData	api	capa	host-interaction/clipboard/write-clipboard-data.yml	E1510	
+SetConsoleCursorPosition	api	petri-rule	B-HST-008	C0033	
+SetConsoleTitle	api	petri-rule	B-HST-041	C0033	
+SetCurrentDirectory	api	petri-rule	B-HST-190		
+SetEndOfFile	api	petri-rule	B-HST-037;B-PER-005;B-PER-037	C0052	T1546.011;T1547.012
+SetEnvironmentStrings	api	petri-rule	B-HST-015	C0034.001	
+SetEnvironmentVariable	api	petri-rule	B-HST-015	C0034.001	
+SetEvent	api	petri-rule	B-LOD-007	F0015.006	T1620
+SetFileInformationByHandle	api	petri-rule	B-ANA-021	F0007	T1070.004
+SetFileTime	api	petri-rule	B-ANA-024		T1070.006
+SetFirmwareEnvironmentVariable	api	petri-rule	B-HST-005		T1542.001
+SetFirmwareEnvironmentVariableEx	api	petri-rule	B-HST-005		T1542.001
+SetHandleInformation	api	petri-rule	B-ANA-009;B-COM-003	B0001.024;B0022.001	T1059.003
+SetLastError	api	petri-rule	B-ANA-008	B0001.016	
+SetProcessMitigationPolicy	api	petri-rule	B-ANA-001	F0004.005	T1562.001
+SetProp	api	capa	host-interaction/process/inject/inject-shellcode-using-window-subclass-procedure.yml	E1055	T1055
+setsockopt	api	petri-rule	B-COM-035;B-COM-042	C0001.001	
+SetTcpEntry	api	petri-rule	B-HST-057		T1562
+SetThreadpoolWait	api	petri-rule	B-LOD-006		
+SetWindowLong	api	capa	host-interaction/process/inject/inject-shellcode-using-extra-window-memory.yml	E1055	T1055.011
+SetWindowLongPtr	api	capa	host-interaction/gui/window/hide/hide-graphical-window-from-taskbar.yml;host-interaction/process/inject/inject-shellcode-using-extra-window-memory.yml	E1055	T1055.011;T1564.003
+SetWindowsHookEx	api	capa	collection/keylog/log-keystrokes.yml		T1056.001
+setwindowshookexa	api	petri-derive	_API_RULES		
+setwindowshookexw	api	petri-derive	_API_RULES		
+SHCreateDirectory	api	petri-rule	B-HST-018	C0046	
+SHCreateDirectoryEx	api	petri-rule	B-HST-018	C0046	
+ShellExecute	api	petri-rule	B-HST-131;B-PER-009;B-PER-056		T1047;T1053.002;T1197
+ShellExecuteEx	api	petri-rule	B-HST-129;B-HST-131;B-PER-009;B-PER-056		T1047;T1053.002;T1197;T1548.002
+ShellExecuteExW	api	petri-rule	B-HST-129		T1548.002
+SHEmptyRecycleBin	api	petri-rule	B-HST-154		
+SHFileOperation	api	petri-rule	B-HST-017;B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-045;B-PER-047;B-PER-048;B-PER-060	C0045	T1176;T1546;T1546.008;T1546.013;T1547.001;T1547.009;T1574
+SHGetFileInfo	api	petri-rule	B-HST-024		T1083
+SHGetFolderLocation	api	petri-rule	B-HST-023;B-HST-025;B-PER-059	E1083	T1083;T1547.001
+SHGetFolderPath	api	petri-rule	B-HST-023;B-HST-025;B-PER-059	E1083	T1083;T1547.001
+SHGetFolderPathAndSubDir	api	petri-rule	B-HST-023	E1083	T1083
+SHGetKnownFolderPath	api	petri-rule	B-HST-023	E1083	T1083
+SHGetSpecialFolderLocation	api	petri-rule	B-HST-023;B-HST-025;B-PER-059	E1083	T1083;T1547.001
+SHGetSpecialFolderPath	api	petri-rule	B-HST-023;B-HST-025;B-PER-059	E1083	T1083;T1547.001
+SHOpenRegStream	api	petri-rule	B-COL-067;B-HST-044;B-HST-101	C0036.006	T1012;T1082;T1652
+SHOpenRegStream2	api	petri-rule	B-COL-067;B-HST-044;B-HST-101	C0036.006	T1012;T1082;T1652
+ShowWindow	api	capa	host-interaction/gui/window/hide/hide-graphical-window.yml		T1564.003
+SHQueryInfoKey	api	petri-rule	B-COL-067;B-HST-100	C0036.005	T1012;T1652
+SHRegQueryInfoUSKey	api	petri-rule	B-COL-067;B-HST-100	C0036.005	T1012;T1652
+SignalObjectAndWait	api	petri-rule	B-LIB-009	B0003.003	
+Sleep	api	petri-rule	B-LIB-009	B0003.003	
+SleepEx	api	petri-rule	B-LIB-009	B0003.003	
+SLIsGenuineLocal	api	petri-rule	B-ANA-028	B0009	T1497.001
+socket	api	petri-derive;petri-rule	B-COM-036;B-COM-037;B-COM-044;B-COM-050;_API_RULES	C0001.003;C0001.010;C0001.011	
+startservicea	api	petri-derive	_API_RULES		
+startservicew	api	petri-derive	_API_RULES		
+SwapMouseButton	api	capa	host-interaction/hardware/mouse/swap-mouse-buttons.yml	B0042.002	
+SwitchDesktop	api	capa	host-interaction/gui/switch-active-desktop.yml	B0002	T1622
+SwitchToFiber	api	petri-rule	B-LOD-008		
+SymEnumProcesses	api	petri-rule	B-LOD-007	F0015.006	T1620
+SymInitialize	api	petri-rule	B-LOD-007	F0015.006	T1620
+SymRegisterCallback	api	petri-rule	B-LOD-007	F0015.006	T1620
+SystemFunction032	api	petri-rule	B-DAT-014	C0027.009	T1027
+SystemFunction033	api	petri-rule	B-DAT-015	C0027.009	T1027
+SystemFunction036	api	petri-rule	B-DAT-026	C0021.003	
+SystemFunction040	api	petri-rule	B-DAT-010	C0027	T1027
+SystemFunction041	api	petri-rule	B-DAT-010	C0027	T1027
+SystemParametersInfo	api	capa	host-interaction/gui/session/wallpaper/change-the-wallpaper.yml	C0035	
+SystemTimeToFileTime	api	petri-rule	B-ANA-024		T1070.006
+TerminateThread	api	petri-rule	B-HST-123	C0039	
+Thread32First	api	petri-rule	B-HST-120	C0064	T1057
+Thread32Next	api	petri-rule	B-HST-120	C0064	T1057
+TlsAlloc	api	petri-rule	B-HST-124	C0040	
+TlsGetValue	api	petri-rule	B-HST-174		
+TlsSetValue	api	petri-rule	B-HST-125	C0041	
+Toolhelp32ReadProcessMemory	api	petri-rule	B-HST-187		
+TransactNamedPipe	api	petri-derive;petri-rule	B-COM-031;B-COM-032;_API_RULES	C0003.003;C0003.004	
+UnregisterHotKey	api	capa	collection/keylog/log-keystrokes.yml		T1056.001
+UpdateProcThreadAttribute	api	petri-rule	B-ANA-006;B-ANA-023	F0004.005	T1134.004;T1562.001
+UpdateResource	api	petri-rule	B-ANA-020		T1070
+updateresourcea	api	petri-derive	_API_RULES		
+updateresourcew	api	petri-derive	_API_RULES		
+URLDownloadToCacheFile	api	petri-rule	B-COM-009	C0002.006	
+urldownloadtocachefilea	api	petri-derive	_API_RULES		
+urldownloadtocachefilew	api	petri-derive	_API_RULES		
+URLDownloadToFile	api	petri-rule	B-COM-009	C0002.006	
+urldownloadtofilea	api	petri-derive	_API_RULES		
+urldownloadtofilew	api	petri-derive	_API_RULES		
+UrlMkGetSessionOption	api	petri-rule	B-COM-019	C0002	
+URLOpenBlockingStream	api	petri-rule	B-COM-009	C0002.006	
+URLOpenPullStream	api	petri-rule	B-COM-009	C0002.006	
+URLOpenStream	api	petri-rule	B-COM-009	C0002.006	
+utime	api	petri-rule	B-HST-029	C0050	T1222
+UuidFromString	api	petri-rule	B-ANA-028;B-LOD-011	B0009	T1497.001
+VerifierEnumerateResource	api	petri-rule	B-LOD-007	F0015.006	T1620
+VerifyVersionInfo	api	petri-rule	B-LIB-010		
+VerSetConditionMask	api	petri-rule	B-LIB-010		
+virtualalloc	api	petri-derive	_API_RULES		
+virtualallocex	api	petri-derive	_API_RULES		
+virtualfree	api	petri-derive	_API_RULES		
+virtualfreeex	api	petri-derive	_API_RULES		
+virtualprotect	api	petri-derive	_API_RULES		
+virtualprotectex	api	petri-derive	_API_RULES		
+VkKeyScan	api	capa	collection/keylog/log-keystrokes-via-polling.yml	F0002.002	T1056.001
+VkKeyScanEx	api	capa	collection/keylog/log-keystrokes-via-polling.yml	F0002.002	T1056.001
+WaitForDebugEvent	api	petri-rule	B-HST-126		T1548.002
+WaitForMultipleObjects	api	petri-rule	B-LIB-009	B0003.003	
+WaitForMultipleObjectsEx	api	petri-rule	B-LIB-009	B0003.003	
+WaitForSingleObject	api	petri-rule	B-HST-054;B-LIB-009;B-LOD-006	B0003.003;C0043	
+WaitForSingleObjectEx	api	petri-rule	B-LIB-009	B0003.003	
+WaitForThreadpoolWaitCallbacks	api	petri-rule	B-LOD-006		
+WaitOnAddress	api	petri-rule	B-LIB-009	B0003.003	
+waveInAddBuffer	api	petri-rule	B-COL-056		T1123
+waveInOpen	api	petri-rule	B-COL-056		T1123
+waveInStart	api	petri-rule	B-COL-056		T1123
+WFSCleanUp	api	petri-rule	B-TGT-001		
+WFSClose	api	petri-rule	B-TGT-001		
+WFSExecute	api	petri-rule	B-TGT-001		
+WFSFreeResult	api	petri-rule	B-TGT-001		
+WFSGetInfo	api	petri-rule	B-TGT-001		
+WFSLock	api	petri-rule	B-TGT-001		
+WFSOpen	api	petri-rule	B-TGT-001		
+WFSRegister	api	petri-rule	B-TGT-001		
+WFSStartUp	api	petri-rule	B-TGT-001		
+WFSUnlock	api	petri-rule	B-TGT-001		
+WinHttpAddRequestHeaders	api	petri-rule	B-COM-023	C0002.013	
+winhttpconnect	api	petri-derive	_API_RULES		
+WinHttpOpen	api	petri-rule	B-COM-017	C0002.008	
+WinHttpOpenRequest	api	petri-derive;petri-rule	B-COM-011;_API_RULES	C0002.012	
+WinHttpQueryHeaders	api	petri-rule	B-COM-018	C0002.014	
+WinHttpReadData	api	petri-derive;petri-rule	B-COM-013;_API_RULES	C0002.017	
+WinHttpReceiveResponse	api	petri-rule	B-COM-013	C0002.017	
+winhttpsendrequest	api	petri-derive	_API_RULES		
+WinHttpWriteData	api	petri-derive;petri-rule	B-COM-015;_API_RULES	C0002.003	
+WNetAddConnection	api	petri-rule	B-COM-049		
+WNetAddConnection2	api	petri-rule	B-COM-049		
+WNetAddConnection3	api	petri-rule	B-COM-049		
+WriteConsoleInput	api	petri-rule	B-HST-008	C0033	
+WriteConsoleOutput	api	petri-rule	B-HST-008	C0033	
+WriteConsoleOutputCharacter	api	petri-rule	B-HST-008	C0033	
+WriteFile	api	petri-derive;petri-rule	B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-045;B-PER-047;B-PER-048;B-PER-060;_API_RULES		T1176;T1546;T1546.008;T1546.013;T1547.001;T1547.009;T1574
+WriteFileEx	api	petri-rule	B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-045;B-PER-047;B-PER-048;B-PER-060		T1176;T1546;T1546.008;T1546.013;T1547.001;T1547.009;T1574
+writeprocessmemory	api	petri-derive	_API_RULES		
+wsaconnect	api	petri-derive	_API_RULES		
+WSAIoctl	api	petri-rule	B-COM-035		
+wsarecv	api	petri-derive	_API_RULES		
+WSARecvDisconnect	api	petri-rule	B-COM-040	C0001.006	
+wsarecvfrom	api	petri-derive	_API_RULES		
+wsasend	api	petri-derive	_API_RULES		
+wsasendto	api	petri-derive	_API_RULES		
+WSASocket	api	petri-rule	B-COM-036;B-COM-044;B-COM-050	C0001.003;C0001.010;C0001.011	
+WSASocketA	api	petri-derive;petri-rule	B-COM-036;B-COM-044;B-COM-050;_API_RULES	C0001.003;C0001.010;C0001.011	
+WSASocketW	api	petri-derive;petri-rule	B-COM-036;B-COM-044;B-COM-050;_API_RULES	C0001.003;C0001.010;C0001.011	
+WSAStartup	api	petri-rule	B-COM-039	C0001.009	
+WSManRunShellCommand	api	petri-rule	B-ANA-022;B-HST-001;B-HST-131;B-HST-139;B-HST-166;B-PER-005;B-PER-009;B-PER-056;B-PER-057;B-PER-058	F0007.001	T1047;T1053.002;T1053.005;T1070.004;T1197;T1543.003;T1546.011;T1548.002;T1553.006;T1569.002
+WSManRunShellCommandEx	api	petri-rule	B-ANA-022;B-HST-001;B-HST-131;B-HST-139;B-HST-166;B-PER-005;B-PER-009;B-PER-056;B-PER-057;B-PER-058	F0007.001	T1047;T1053.002;T1053.005;T1070.004;T1197;T1543.003;T1546.011;T1548.002;T1553.006;T1569.002
+WTSEnumerateProcesses	api	petri-rule	B-HST-085		T1057
+WTSEnumerateProcessesEx	api	petri-rule	B-HST-085		T1057
+WTSEnumerateSessions	api	petri-rule	B-HST-085		T1057
+WTSEnumerateSessionsEx	api	petri-rule	B-HST-085		T1057
+WTSQuerySessionInformation	api	petri-rule	B-HST-116;B-HST-172		T1033;T1087
+ZwCreateDirectoryObject	api	petri-rule	B-HST-018	C0046	
+ZwCreateProcess	api	petri-rule	B-HST-131;B-PER-009;B-PER-056		T1047;T1053.002;T1197
+ZwCreateProcessEx	api	petri-rule	B-HST-074;B-HST-131;B-PER-009;B-PER-056	C0017.003	T1047;T1053.002;T1197
+ZwCreateSection	api	petri-rule	B-LIB-008		
+ZwFreeVirtualMemory	api	capa	host-interaction/process/inject/free-user-process-memory.yml	C0044	T1055
+ZwLoadDriver	api	petri-rule	B-HST-010	C0037	T1543.003
+ZwOpenSection	api	petri-rule	B-LIB-008		
+ZwOpenThread	api	petri-rule	B-LIB-013	C0066	
+ZwQueryDirectoryFile	api	petri-rule	B-HST-026	C0049	
+ZwQueryInformationFile	api	petri-rule	B-HST-026	C0049	
+ZwQueryInformationProcess	api	petri-rule	B-ANA-033	B0001.012	
+ZwQueryKey	api	petri-rule	B-COL-067;B-HST-100	C0036.005	T1012;T1652
+ZwQuerySystemInformation	api	petri-rule	B-ANA-038;B-HST-070;B-HST-086	B0001	T1057;T1082;T1518
+ZwQuerySystemInformationEx	api	petri-rule	B-ANA-038;B-HST-070;B-HST-086	B0001	T1057;T1082;T1518
+ZwSetInformationFile	api	petri-rule	B-HST-029	C0050	T1222
+ZwSetInformationThread	api	petri-rule	B-ANA-014	B0002	T1622
+ZwSetSystemInformation	api	petri-rule	B-HST-010	C0037	T1543.003
+ZwUnloadDriver	api	petri-rule	B-HST-012		T1543.003
+ZwWriteFile	api	petri-rule	B-PER-020;B-PER-023;B-PER-028;B-PER-029;B-PER-035;B-PER-045;B-PER-047;B-PER-048;B-PER-060		T1176;T1546;T1546.008;T1546.013;T1547.001;T1547.009;T1574
+NtAllocateVirtualMemory	syscall	petri-derive	_syscall_derivations		
+NtCreateFile	syscall	petri-derive	_syscall_derivations		
+NtCreateKey	syscall	petri-derive	_syscall_derivations		
+NtCreateNamedPipeFile	syscall	petri-derive	_syscall_derivations		
+NtCreateThread	syscall	petri-derive	_syscall_derivations		
+NtCreateThreadEx	syscall	petri-derive	_syscall_derivations		
+NtCreateUserProcess	syscall	petri-derive	_syscall_derivations		
+NtDeleteFile	syscall	petri-derive	_syscall_derivations		
+NtDeleteKey	syscall	petri-derive	_syscall_derivations		
+NtDeleteValueKey	syscall	petri-derive	_syscall_derivations		
+NtEnumerateKey	syscall	petri-derive	_syscall_derivations		
+NtEnumerateValueKey	syscall	petri-derive	_syscall_derivations		
+NtFreeVirtualMemory	syscall	petri-derive	_syscall_derivations		
+NtFsControlFile	syscall	petri-derive	_syscall_derivations		
+NtGetContextThread	syscall	petri-derive	_syscall_derivations		
+NtMapViewOfSection	syscall	petri-derive	_syscall_derivations		
+NtOpenFile	syscall	petri-derive	_syscall_derivations		
+NtOpenKey	syscall	petri-derive	_syscall_derivations		
+NtOpenKeyEx	syscall	petri-derive	_syscall_derivations		
+NtOpenProcess	syscall	petri-derive	_syscall_derivations		
+NtProtectVirtualMemory	syscall	petri-derive	_syscall_derivations		
+NtQueryDirectoryFile	syscall	petri-derive	_syscall_derivations		
+NtQueryDirectoryFileEx	syscall	petri-derive	_syscall_derivations		
+NtQueryInformationProcess	syscall	petri-derive	_syscall_derivations		
+NtQuerySystemInformation	syscall	petri-derive	_syscall_derivations		
+NtQuerySystemInformationEx	syscall	petri-derive	_syscall_derivations		
+NtQueryValueKey	syscall	petri-derive	_syscall_derivations		
+NtQueueApcThread	syscall	petri-derive	_syscall_derivations		
+NtReadFile	syscall	petri-derive	_syscall_derivations		
+NtReadVirtualMemory	syscall	petri-derive	_syscall_derivations		
+NtResumeThread	syscall	petri-derive	_syscall_derivations		
+NtSetContextThread	syscall	petri-derive	_syscall_derivations		
+NtSetInformationFile	syscall	petri-derive	_syscall_derivations		
+NtSetInformationThread	syscall	petri-derive	_syscall_derivations		
+NtSetValueKey	syscall	petri-derive	_syscall_derivations		
+NtShutdownSystem	syscall	petri-derive	_syscall_derivations		
+NtSuspendThread	syscall	petri-derive	_syscall_derivations		
+NtTerminateProcess	syscall	petri-derive	_syscall_derivations		
+NtTerminateThread	syscall	petri-derive	_syscall_derivations		
+NtUnmapViewOfSection	syscall	petri-derive	_syscall_derivations		
+NtUnmapViewOfSectionEx	syscall	petri-derive	_syscall_derivations		
+NtWriteFile	syscall	petri-derive	_syscall_derivations		
+NtWriteVirtualMemory	syscall	petri-derive	_syscall_derivations		

@@ -1,0 +1,28 @@
+Kind,Emulator,Why,Evidence
+user_name,code,우리 이름으로 바꿈,Src/nt/Process.cpp GUEST_USER_NAME · 248
+user_domain,code,우리 컴퓨터 이름으로 바꿈,Src/nt/Process.cpp GUEST_COMPUTER_NAME · 248
+user_sid,code,우리 user SID 로 바꿈,ext/syscall tokens.hpp user · 248
+user_profile,code,C:\Users\ 와 우리 이름으로 바꿈,Src/nt/Process.cpp GUEST_USER_NAME · 260
+computer_name,code,우리 컴퓨터 이름으로 바꿈,Src/nt/Process.cpp GUEST_COMPUTER_NAME · 248
+dns_host_name,code,우리 컴퓨터 이름으로 바꿈,Src/nt/Process.cpp GUEST_COMPUTER_NAME · 248
+machine_guid,code,우리 MachineGuid 로 바꿈,Src/nt/Process.cpp GUEST_MACHINE_GUID · 248
+interactive_user,code,우리 컴퓨터\우리 이름으로 바꿈,Src/nt/Process.cpp GUEST_COMPUTER_NAME · GUEST_USER_NAME · 248
+machine_sid,code,user SID 앞 몫 — user_sid 규칙이 같이 바꿈,ext/syscall tokens.hpp user · 474
+logon_sid,drop,VM 고유 (로그온 세션 SID) — 값은 474 c,D189 · 474
+volume_serial,drop,VM 고유 — 값은 474 c,D189 · 474
+volume_guid,drop,VM 고유 — 값은 474 c,D189 · 474
+smbios_uuid,drop,VM 고유 — 값은 474 c,D189 · 474
+bios_serial,drop,VM 고유 — 값은 474 c,D189 · 474
+baseboard_serial,ignore,흔한 낱말 (이 묶음 None) — VM 고유 아님,474 · [수집] nokd identity.csv
+hw_profile_guid,drop,VM 고유 — 값은 474 c,D189 · 474
+product_id,drop,VM 고유 — 값은 474 c,D189 · 474
+sqm_machine_id,drop,VM 고유 — 값은 474 c,D189 · 474
+sus_client_id,drop,VM 고유 — 값은 474 c,D189 · 474
+install_date,drop,VM 설치 시각 — 값은 474 c,D189 · 474
+last_boot,drop,VM 부팅 시각 — 값은 474 c,471 길잡이 3 절 · 474
+mac,drop,VM 고유 — 값은 474 c,D189 · 474
+adapter_guid,drop,VM 고유 — 값은 474 c,471 길잡이 3 절 · 474
+ip_address,drop,VM 망 주소 — 값은 474 c,471 길잡이 3 절 · 474
+disk_serial,drop,VM 고유 — 값은 474 c,D189 · 474
+disk_model,ignore,모델 이름 (VM 고유 아님) — 이 묶음은 VMware 글자라 VMware 규칙이 뺌,D120 · 474
+gpu_name,ignore,모델 이름 (VM 고유 아님) — 이 묶음은 VMware 글자라 VMware 규칙이 뺌,D120 · 474

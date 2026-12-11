@@ -1,0 +1,14 @@
+/bin/*
+!/bin/pe_emulator
+/ms/
+/incoming/
+/third_party/
+/.venv/
+/results/
+__pycache__/
+# never commit malware samples or Microsoft files
+*.exe
+*.dll
+*.sys
+*.zip
+*.7z
