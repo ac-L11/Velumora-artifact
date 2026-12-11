@@ -6,6 +6,8 @@ Location: bin/pe_emulator (included in this repository).
 Emulated Windows: Windows 11 version 24H2 (OS build 26100.9457), x64.
 
 Scripts/: fixed copy of the authors' analysis tools; source revision withheld during double-blind review.
+Script/malicious_count.py and Script/test_malicious_count.py: copied byte-for-byte from a later revision of the same tools; the copied files they import are identical in that revision.
+benign/normal_table.csv: written by Script/malicious_count.py from baseline runs of the programs in benign/benign1000.csv, using the emulator binary above and the round01 settings of the pfuzzer configuration of run.sh.
 Adjustments for double-blind review:
 - Script/behavior_vocab.py, line 6: replaced the copyright holder with Anonymous Authors.
 - event_schema/explore_log_guide.md, line 13: replaced the release-note link with a double-blind review notice.

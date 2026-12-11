@@ -100,12 +100,16 @@ Exit codes: 0 success, 1 step failure, 2 usage or prerequisite failure, 130 Ctrl
 ### Analyze
 
 ```sh
-./analyze.sh <results-dir> [--jobs N]
+./analyze.sh <results-dir> [--jobs N] [--benign-threshold F]
 ```
 
 The default job count is max(1, floor(physical cores x 0.8)). Only PFUZZER is compared: `explore pfuzzer` must have completed round01 and round03. Analysis creates `compare/` and adds `## PFUZZER comparison` to `SUMMARY.md`, with Win/Tie/Both zero/Loss counts under three counting rules, which `SUMMARY.md` explains.
 
-Other configurations print `NOTE: ... nothing to compare.` and exit 0. A partial comparison prints `WARN` and exits 1. Rerunning prints `compare/ exists; reusing` and restores the summary section.
+Analysis then creates `malicious-<F>/`: our items plus API calls outside the PFUZZER item list and system calls that fewer than a fraction F of benign programs call (default 0.05; 0 < F <= 1), with a `SUMMARY.md` subsection under the same three counting rules. A partial comparison is still counted.
+
+Other configurations print `NOTE: ... nothing to compare.` and exit 0. A partial comparison prints `WARN` and exits 1. Rerunning prints `compare/ exists; reusing` and `malicious-<F>/ exists; reusing` and restores the summary section.
+
+`benign/benign1000.csv` lists the 1,000 benign programs (SHA-256, Scoop bucket, app, file name, machine, subsystem); program files are not included. `benign/normal_table.csv` counts, for each API or system call name, the benign programs whose baseline run with the round01 settings of the `pfuzzer` configuration calls it. To rebuild it, run those programs with the same settings and run `Scripts/Script/malicious_count.py` with the arguments recorded in `logs/malicious-<F>.json`, replacing `--normal-table FILE` with `--normal DIR` (the folder of per-program `<sha256>/` log folders) and `--out` with a new folder, where it writes `normal_table.csv`. A rebuilt table can differ slightly.
 
 ## Results
 
@@ -118,6 +122,7 @@ results/<configuration>-<mode>-<UTC>/
     run.log
     <step>.out / <step>.err
     compare.out / compare.err / compare.json   (after analysis)
+    malicious-<F>.out / .err / .json           (after analysis)
   runs/
     round01/<set>/<sha256>/
       events.jsonl.zst / diag.log.zst
@@ -130,6 +135,7 @@ results/<configuration>-<mode>-<UTC>/
     round02/async-p.csv / async-p-samples.csv
     round03/async-p.csv / async-p-samples.csv
   compare/                                   (PFUZZER analysis)
+  malicious-<F>/                             (benign-rate count)
   smoke_samples/                             (smoke only)
 ```
 
@@ -146,10 +152,11 @@ Read compressed event logs with `zstd -dc <events.jsonl.zst>`. Exploration keeps
 | `async-p-samples.csv`: `end` | `budget`: execution-time budget reached; `wall`: wall-clock window ended; `exhausted`: no policies remain; `stop`: interrupted; blank: unfinished |
 | `base_from` | `02`: round02 baseline reused; `run`: baseline executed again |
 | `compare/standing.csv` | columns `standing`, `standing_copy`, `standing_fold` = the three rows of the SUMMARY.md comparison table, in order; values `win`, `tie`, `both0` (both zero), `lose` (loss). |
+| `malicious-<F>/` | `normal_table.csv`: benign table used; `normal_names.csv`: benign rate per name (`malicious` = `yes` below F); `malicious_items.csv`: added items; `standing.csv`: per-sample counts and results; `summary.md`. In `malicious_items.csv`, `col` `나` = API calls outside the PFUZZER item list, `다` = system calls (`via`: `direct` or `api:<API>`). |
 | Step log `done:` line | `stop=None`: normal completion; `stop=disk`: free-space limit reached; `stop=interrupt`: Ctrl-C. In exploration steps, `targets` and `ran` count executions |
 | `판정: 통과` / `판정: 걸림 (CHECK <n>)` | Registry check passed / n checks flagged; see `ms/bin/reg_users_check.md` |
 
-`Scripts/` is a fixed copy of the authors' analysis tools; its documents, `compare/summary.md`, and `compare/` CSV headers are in Korean. English result tables are in `SUMMARY.md`.
+`Scripts/` is a fixed copy of the authors' analysis tools; its documents, `compare/summary.md`, `malicious-<F>/summary.md`, and `compare/` CSV headers are in Korean. English result tables are in `SUMMARY.md`.
 
 ## Troubleshooting
 
@@ -161,7 +168,7 @@ Read compressed event logs with `zstd -dc <events.jsonl.zst>`. Exploration keeps
 | Exploration waits without starting work | Starts a new execution only when `MemAvailable >= 4 GiB + (1 - share) x MemTotal`; while at least one execution is running, CPU busy fraction must also be < share | Free memory or use `--share 0.95`; use `--workers N` to limit concurrency. |
 | `FAIL: step ... exit 3`; the step log ends with `stop=disk` | Less than 50 GB free (5 GB for smoke) | Free disk space on the result filesystem, then resume. |
 | VM tar fails; `prepare_windows.sh` warns that the checksum file is missing | The file list (`windows/windows_files.csv`) has 18 `*.etl` files; running Windows can lock them. Tar can return nonzero `tar_exit`, so no archive `.sha256` is written | Check `windows-files-tar.log` in the VM output. `prepare_windows.sh` can exit 1; inspect missing/different files in `ms/bin/windows_files_check.csv`. |
-| Ctrl-C or an interrupted run | `run.sh` writes `SUMMARY.md` and exits 130; completed executions are kept; each rerun rewrites `logs/<step>.out/.err` and `SUMMARY.md` (`run.json` keeps every session) | Repeat the same command with `--out results/<folder>` (completed work is skipped; a `base` folder can continue with `explore`). A different configuration or target list fails with `existing output configuration or targets differ` (exit 2). Rerun `./analyze.sh <folder>` to restore the comparison section (on Ctrl-C it also exits 130; move an incomplete `compare/` aside first). |
+| Ctrl-C or an interrupted run | `run.sh` writes `SUMMARY.md` and exits 130; completed executions are kept; each rerun rewrites `logs/<step>.out/.err` and `SUMMARY.md` (`run.json` keeps every session) | Repeat the same command with `--out results/<folder>` (completed work is skipped; a `base` folder can continue with `explore`). A different configuration or target list fails with `existing output configuration or targets differ` (exit 2). Rerun `./analyze.sh <folder>` to restore the comparison section (on Ctrl-C it also exits 130; move an incomplete `compare/` or `malicious-<F>/` aside first). |
 | `another run.sh is already running in this artifact folder` | Another runner uses this artifact root | Run only one `run.sh` per artifact folder. |
 | `N samples missing; use samples/check_samples.sh` | Required files are absent from the chosen sample root | Import/verify the archive and check `--samples DIR`; see [samples/README.md](samples/README.md). |
 | Counts differ slightly; `expected for a different VM` | Reviewer VM files and registry differ from the reference; exploration also depends on worker count | Inspect the preparation reports and `run.json`. Small differences in logs and counts are expected. |
@@ -179,7 +186,7 @@ third_party/pfuzzer/
 bin/CMakeCache.txt
 ```
 
-Keep `bin/`, `ms/`, and `Scripts/` (with `Script/` and `event_schema/` side by side) in the artifact root; the tools locate each other by relative path.
+Keep `bin/`, `benign/`, `ms/`, and `Scripts/` (with `Script/` and `event_schema/` side by side) in the artifact root; the tools locate each other by relative path.
 
 `dev/` holds the script the authors used to build `windows/windows_files.csv`; it is not needed for evaluation.
 
