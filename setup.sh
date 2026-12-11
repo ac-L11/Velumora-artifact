@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
   printf 'Usage: %s [--check | -h | --help]\n' "${0##*/}"
-  printf 'No options: install missing packages, uv, Python 3.13 and PyYAML, then check.\n'
+  printf 'No options: install missing packages, uv, Python 3.13, PyYAML and the pinned PFUZZER data, then check.\n'
   printf '%s\n' '--check: inspect only; no writes or sudo.'
 }
 ok() {
@@ -65,6 +65,62 @@ make_venv() {
   else
     "$UV" pip install --python "$ROOT/.venv/bin/python" "pyyaml==$PYYAML_VERSION"
   fi
+}
+pfuzzer_pin() {
+  local line
+  PFUZZER_URL='' PFUZZER_REV=''
+  [[ -r $ROOT/PINNED.txt ]] || return 1
+  while IFS= read -r line; do
+    if [[ $line == 'PFUZZER (third-party comparison baseline): '* ]]; then
+      PFUZZER_URL=${line#*: }
+      IFS= read -r line || :
+      [[ $line =~ ^Commit:\ ([[:xdigit:]]{40})$ ]] && PFUZZER_REV=${BASH_REMATCH[1],,}
+      break
+    fi
+  done < "$ROOT/PINNED.txt"
+  [[ -n $PFUZZER_URL && -n $PFUZZER_REV ]]
+}
+install_pfuzzer() {
+  printf '==> PFUZZER data\n'
+  local dir="$ROOT/third_party/pfuzzer" actual
+  pfuzzer_pin || { printf 'PFUZZER pin missing; skipping.\n'; return 0; }
+  if [[ ! -e $dir ]]; then
+    mkdir -p "${dir%/*}"
+    git clone "$PFUZZER_URL" "$dir"
+  fi
+  if [[ ! -e $dir/.git ]]; then
+    printf '%s exists but is not a git clone; move it aside and rerun\n' "$dir"
+    return 1
+  fi
+  actual=$(git -C "$dir" rev-parse HEAD)
+  if [[ $actual == "$PFUZZER_REV" ]]; then
+    printf 'PFUZZER already at %s\n' "${PFUZZER_REV:0:12}"
+    return 0
+  fi
+  if ! git -C "$dir" cat-file -e "$PFUZZER_REV^{commit}" 2>/dev/null; then
+    git -C "$dir" fetch origin
+  fi
+  git -C "$dir" -c advice.detachedHead=false checkout --detach "$PFUZZER_REV"
+}
+check_pfuzzer() {
+  local dir="$ROOT/third_party/pfuzzer" actual changes
+  pfuzzer_pin || { fail 'pfuzzer data' 'pin missing' 'git checkout -- PINNED.txt'; return 1; }
+  [[ -e $dir ]] || { fail 'pfuzzer data' 'missing' './setup.sh'; return 1; }
+  [[ -e $dir/.git ]] || { fail 'pfuzzer data' 'not a git clone' 'move third_party/pfuzzer aside, then ./setup.sh'; return 1; }
+  actual=$(git -C "$dir" rev-parse HEAD) || actual=''
+  if [[ $actual != "$PFUZZER_REV" ]]; then
+    fail 'pfuzzer data' 'commit mismatched' './setup.sh'
+    return 1
+  fi
+  if ! changes=$(git -C "$dir" --no-optional-locks status --porcelain --untracked-files=no) || [[ -n $changes ]]; then
+    fail 'pfuzzer data' 'tracked files changed or status failed' 'git -C third_party/pfuzzer checkout -- .'
+    return 1
+  fi
+  if [[ ! -d $dir/samples ]]; then
+    fail 'pfuzzer data' 'samples folder missing at the pinned commit' 'git checkout -- PINNED.txt'
+    return 1
+  fi
+  ok 'pfuzzer data' "commit ${PFUZZER_REV:0:12}, clean"
 }
 check_platform() {
   local PRETTY_NAME=unknown
@@ -161,7 +217,7 @@ check_binary() {
 }
 run_checks() {
   local check total=0 failed=0
-  for check in platform tools userns systemd cgroup venv binary; do
+  for check in platform tools userns systemd cgroup venv binary pfuzzer; do
     total=$((total + 1))
     if "check_$check"; then :; else failed=$((failed + 1)); fi
   done
@@ -173,6 +229,6 @@ if (($# > 1)); then usage >&2; exit 2; fi
 case ${1-} in
   --check) run_checks ;;
   -h|--help) usage ;;
-  '') install_packages; install_uv; make_venv; printf '==> Host checks\n'; run_checks ;;
+  '') install_packages; install_uv; make_venv; install_pfuzzer; printf '==> Host checks\n'; run_checks ;;
   *) usage >&2; exit 2 ;;
 esac
