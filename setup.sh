@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
   printf 'Usage: %s [--check | -h | --help]\n' "${0##*/}"
-  printf 'No options: install missing packages, uv, Python 3.13, PyYAML and the pinned PFUZZER data, then check.\n'
+  printf 'No options: install missing packages, uv, Python 3.13, PyYAML and the PFUZZER data at the commit in PINNED.txt, then run the checks.\n'
   printf '%s\n' '--check: inspect only; no writes or sudo.'
 }
 ok() {
@@ -71,7 +71,7 @@ pfuzzer_pin() {
   PFUZZER_URL='' PFUZZER_REV=''
   [[ -r $ROOT/PINNED.txt ]] || return 1
   while IFS= read -r line; do
-    if [[ $line == 'PFUZZER (third-party comparison baseline): '* ]]; then
+    if [[ $line == 'PFUZZER dataset and results: '* ]]; then
       PFUZZER_URL=${line#*: }
       IFS= read -r line || :
       [[ $line =~ ^Commit:\ ([[:xdigit:]]{40})$ ]] && PFUZZER_REV=${BASH_REMATCH[1],,}
@@ -83,7 +83,7 @@ pfuzzer_pin() {
 install_pfuzzer() {
   printf '==> PFUZZER data\n'
   local dir="$ROOT/third_party/pfuzzer" actual
-  pfuzzer_pin || { printf 'PFUZZER pin missing; skipping.\n'; return 0; }
+  pfuzzer_pin || { printf 'PFUZZER entry missing in PINNED.txt; skipping.\n'; return 0; }
   if [[ ! -e $dir ]]; then
     mkdir -p "${dir%/*}"
     git clone "$PFUZZER_URL" "$dir"
@@ -104,23 +104,23 @@ install_pfuzzer() {
 }
 check_pfuzzer() {
   local dir="$ROOT/third_party/pfuzzer" actual changes
-  pfuzzer_pin || { fail 'pfuzzer data' 'pin missing' 'git checkout -- PINNED.txt'; return 1; }
-  [[ -e $dir ]] || { fail 'pfuzzer data' 'missing' './setup.sh'; return 1; }
-  [[ -e $dir/.git ]] || { fail 'pfuzzer data' 'not a git clone' 'move third_party/pfuzzer aside, then ./setup.sh'; return 1; }
+  pfuzzer_pin || { fail 'PFUZZER data' 'entry missing in PINNED.txt' 'git checkout -- PINNED.txt'; return 1; }
+  [[ -e $dir ]] || { fail 'PFUZZER data' 'missing' './setup.sh'; return 1; }
+  [[ -e $dir/.git ]] || { fail 'PFUZZER data' 'not a git clone' 'move third_party/pfuzzer aside, then ./setup.sh'; return 1; }
   actual=$(git -C "$dir" rev-parse HEAD) || actual=''
   if [[ $actual != "$PFUZZER_REV" ]]; then
-    fail 'pfuzzer data' 'commit mismatched' './setup.sh'
+    fail 'PFUZZER data' 'commit mismatched' './setup.sh'
     return 1
   fi
   if ! changes=$(git -C "$dir" --no-optional-locks status --porcelain --untracked-files=no) || [[ -n $changes ]]; then
-    fail 'pfuzzer data' 'tracked files changed or status failed' 'git -C third_party/pfuzzer checkout -- .'
+    fail 'PFUZZER data' 'tracked files changed or status failed' 'git -C third_party/pfuzzer checkout -- .'
     return 1
   fi
   if [[ ! -d $dir/samples ]]; then
-    fail 'pfuzzer data' 'samples folder missing at the pinned commit' 'git checkout -- PINNED.txt'
+    fail 'PFUZZER data' 'samples folder missing at the fixed version' 'git checkout -- PINNED.txt'
     return 1
   fi
-  ok 'pfuzzer data' "commit ${PFUZZER_REV:0:12}, clean"
+  ok 'PFUZZER data' "commit ${PFUZZER_REV:0:12}, clean"
 }
 check_platform() {
   local PRETTY_NAME=unknown
@@ -184,11 +184,11 @@ check_venv() {
     version=$("$ROOT/.venv/bin/python" -I -c 'import sys; print(sys.version.split()[0])') || version='unusable'
     pyyaml=$("$ROOT/.venv/bin/python" -I -c 'import yaml; print(yaml.__version__)' 2>/dev/null) || pyyaml='missing or unusable'
     if [[ ${version%.*} == "$PYTHON_VERSION" && $pyyaml == "$PYYAML_VERSION" ]]; then
-      ok 'python 3.13 venv' "$version, PyYAML $pyyaml"
+      ok 'Python 3.13 environment' "$version, PyYAML $pyyaml"
       return 0
     fi
   fi
-  fail 'python 3.13 venv' "$version, PyYAML $pyyaml" './setup.sh'
+  fail 'Python 3.13 environment' "$version, PyYAML $pyyaml" './setup.sh'
 }
 check_binary() {
   local binary="$ROOT/bin/pe_emulator" line pinned='' actual libs

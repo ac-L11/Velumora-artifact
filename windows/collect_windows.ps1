@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Collect the listed Windows files and a registry/folder bundle.
+    Collect the listed Windows files and registry data and folder listings.
 .DESCRIPTION
     Run in an elevated 64-bit Windows PowerShell 5.1 process.
     Registry and folder names are collected before the Windows archive.
@@ -8,7 +8,7 @@
 .PARAMETER Dest
     Output folder outside the Windows directory (default C:\ref).
 .PARAMETER Force
-    Forward to the registry collector and skip the free-space guard.
+    Pass -Force to the registry collector and skip the free-space check.
 .EXAMPLE
     .\collect_windows.ps1 -Dest C:\ref
 #>
@@ -35,7 +35,7 @@ if ($build -ne '26100.9457') { Write-Warning "Reference build is 26100.9457; fou
 if ($locale -ne 'ko-KR') { Write-Warning "Reference system locale is ko-KR; found $locale" }
 if ($acp -ne 949) { Write-Warning "Reference ANSI code page is 949; found $acp" }
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
-# A child PowerShell process contains exit statements in the registry script.
+# Run the registry collector in a child process because it calls exit.
 $registryOK = $false
 try {
     $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',

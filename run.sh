@@ -33,7 +33,9 @@ import explore_async
 import explore_drive
 from round_runner import samples_dir, UNCATEGORIZED
 
+# API calls to record as <caller>_<callee> module kinds (pe_emulator --api).
 API = 'exe_dll,exe_sys,dll_exe,dll_dll,dll_sys,sys_exe,sys_dll,anon_exe,anon_dll,anon_sys'
+# Values: execution time limit s, exploration window per sample s, minimum free disk GB.
 SETTINGS = {'pfuzzer': (180, 300, 50), 'recent': (300, 300, 50), 'smoke': (60, 60, 5)}
 
 
@@ -68,16 +70,16 @@ def atomic_json(path, data):
 
 
 def arguments():
-    parser = Parser(prog='./run.sh', description='Run the paper baseline or exploration configuration.')
-    parser.add_argument('mode', choices=('base', 'explore'))
-    parser.add_argument('configuration', choices=tuple(SETTINGS))
-    parser.add_argument('--limit', type=int)
-    parser.add_argument('--sha', action='append', default=[], metavar='PREFIX')
-    parser.add_argument('--samples', type=Path)
-    parser.add_argument('--out', type=Path)
-    parser.add_argument('--workers', type=int)
-    parser.add_argument('--share', type=float, default=0.8)
-    parser.add_argument('--dry-run', action='store_true')
+    parser = Parser(prog='./run.sh', description='Run baseline runs, or baseline runs plus exploration, on a sample set.')
+    parser.add_argument('mode', choices=('base', 'explore'), help='base: baseline runs only; explore: baseline runs plus exploration')
+    parser.add_argument('configuration', choices=tuple(SETTINGS), help='pfuzzer: 587 samples; recent: 500 samples; smoke: two benign Windows programs')
+    parser.add_argument('--limit', type=int, metavar='N', help='select the first N targets (N >= 1)')
+    parser.add_argument('--sha', action='append', default=[], metavar='PREFIX', help='select by SHA-256 prefix; repeat to select more than one')
+    parser.add_argument('--samples', type=Path, metavar='DIR', help='sample root (default: incoming/samples); ignored for smoke')
+    parser.add_argument('--out', type=Path, metavar='DIR', help='output folder; use an existing folder to resume')
+    parser.add_argument('--workers', type=int, metavar='N', help='worker count (N >= 1; default: max(1, floor(physical cores x share)))')
+    parser.add_argument('--share', type=float, default=0.8, metavar='F', help='fraction of CPU cores and memory the run may use (0 < F <= 1; default: 0.8)')
+    parser.add_argument('--dry-run', action='store_true', help='print the plan without executing it')
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1 or args.workers is not None and args.workers < 1:
         raise ValueError('--limit and --workers must be at least 1')
@@ -94,7 +96,7 @@ def targets(args):
         for relative in ('System32/find.exe', 'SysWOW64/cmd.exe'):
             path = windows / relative
             if not path.is_file():
-                raise ValueError(f'smoke file missing: {path}; run ./prepare_windows.sh first')
+                raise ValueError(f'smoke test program missing: {path}; run ./prepare_windows.sh first')
             sha = digest(path)
             rows.append(dict(set='pfuzzer', sha256=sha, category=UNCATEGORIZED))
             sources[sha] = path
@@ -122,6 +124,7 @@ def steps(args, out, sample_root, paths, jobs, memory):
     runner = prefix + [str(ROOT / 'Scripts/Script/round_runner.py'), 'run', '--round', '01'] + common
     runner += ['--targets', str(out / 'logs/round01_targets.txt'), '--jobs', str(jobs), '--out-root', str(out / 'runs')]
     explore = prefix + [str(ROOT / 'Scripts/Script/explore_async.py')] + common
+    # Tool options below use the paper's settings.
     explore += ['--pilot', str(out / 'targets.csv'), '--samples-root', str(sample_root), '--pick', 'paper',
                 '--workers', str(jobs), '--share', str(args.share), '--runs-root', str(out / 'runs'),
                 '--out-root', str(out / 'explore')]
@@ -146,7 +149,7 @@ def resume(out, configuration, text):
 
 def summary(out, data):
     lines = ['# Run summary', '', f"Configuration: {data['configuration']}; mode: {data['mode']}",
-             f"Binary SHA-256: {data['binary_sha256'][:12]}", '', '| Step | Exit | Seconds | Tool completion |',
+             f"Binary SHA-256: {data['binary_sha256'][:12]}", '', '| Step | Exit | Seconds | Tool `done:` line |',
              '| --- | --- | --- | --- |']
     for session in data['sessions']:
         for step in session['steps']:
@@ -169,13 +172,13 @@ def summary(out, data):
             continue
         with path.open(newline='') as handle:
             rows = list(csv.DictReader(handle))
-        lines += ['', name + ' end: ' + json.dumps(dict(collections.Counter(r['end'] for r in rows)), sort_keys=True)]
+        lines += ['', name + ' samples by end reason: ' + json.dumps(dict(collections.Counter(r['end'] for r in rows)), sort_keys=True)]
         records = folder / 'async-p.csv'
         with records.open(newline='') if records.is_file() else io.StringIO() as handle:
             count = sum(1 for _ in csv.DictReader(handle))
         lines.append(f'{name} executions: {count}')
         if name == 'round03':
-            lines.append('round03 base_from: ' + json.dumps(dict(collections.Counter(r.get('base_from', '') for r in rows)), sort_keys=True))
+            lines.append('round03 baseline source (base_from): ' + json.dumps(dict(collections.Counter(r.get('base_from', '') for r in rows)), sort_keys=True))
     (out / 'SUMMARY.md').write_text('\n'.join(lines) + '\n', encoding='ascii', errors='backslashreplace')
 
 
@@ -207,7 +210,7 @@ def run(args, out, rows, sources, sample_root, paths, plan, binary, cores, total
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise ValueError('another run holds the artifact lock') from None
+            raise ValueError('another run.sh is already running in this artifact folder') from None
         data = resume(out, args.configuration, text)
         out.mkdir(parents=True, exist_ok=True)
         (out / 'logs').mkdir(exist_ok=True)

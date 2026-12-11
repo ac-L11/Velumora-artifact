@@ -97,10 +97,10 @@ def extract(archive, root, selected, problems):
 
 
 def main():
-    parser = Parser(prog='samples/check_samples.sh', description='Verify listed samples; optionally import a ZipCrypto archive.')
-    parser.add_argument('--zip', type=Path, metavar='FILE')
-    parser.add_argument('--samples', type=Path, default=ROOT / 'incoming/samples', metavar='DIR')
-    parser.add_argument('--list', type=Path, action='append', metavar='CSV')
+    parser = Parser(prog='samples/check_samples.sh', description='Verify listed samples; optionally import a ZIP archive with traditional PKWARE encryption (ZipCrypto).')
+    parser.add_argument('--zip', type=Path, metavar='FILE', help='import an archive (password: infected), then verify')
+    parser.add_argument('--samples', type=Path, default=ROOT / 'incoming/samples', metavar='DIR', help='sample root (default: incoming/samples)')
+    parser.add_argument('--list', type=Path, action='append', metavar='CSV', help='list to check; repeat for multiple lists (default: pfuzzer587.csv and recent500.csv)')
     args = parser.parse_args()
     paths = args.list or [ROOT / 'samples/pfuzzer587.csv', ROOT / 'samples/recent500.csv']
     lists, selected = read_lists(paths)
@@ -109,7 +109,7 @@ def main():
         try:
             issues += extract(args.zip, args.samples, selected, problems)
         except (RuntimeError, NotImplementedError, zipfile.BadZipFile) as error:
-            raise ValueError(f'{error}; extract with 7z, then rerun without --zip') from error
+            raise ValueError(f'{error}; extract with 7-Zip (7z), then rerun without --zip') from error
     for path, rows in lists:
         counts = collections.Counter()
         for row in rows:

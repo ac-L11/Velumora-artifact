@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-usage() { echo 'Usage: prepare_windows.sh <VM output folder>'; }
+usage() {
+    echo 'Usage: prepare_windows.sh <VM output folder>'
+    echo 'Checks the files collected by windows/collect_windows.ps1 and extracts them into ms/bin.'
+}
 fail() { echo "FAIL: $*" >&2; exit 2; }
 warn=0
 warning() { echo "WARN: $*"; warn=1; }
@@ -92,12 +95,12 @@ print(f"listed={len(rows)} same={counts['same']} differ={counts['differ']} missi
 sys.exit(int(bool(counts['differ'] or counts['missing'] or extras)))
 PYCODE
 then
-    warning 'Windows inventory differs; see ms/bin/windows_files_check.csv'
+    warning 'Windows files differ from windows/windows_files.csv; see ms/bin/windows_files_check.csv'
 fi
 mapfile -d '' bundles < <(find "$INPUT" -mindepth 1 -maxdepth 1 -type d -name '*-reg-users' -print0)
-[[ ${#bundles[@]} == 1 ]] || fail 'expected exactly one *-reg-users input folder'
+[[ ${#bundles[@]} == 1 ]] || fail 'expected exactly one registry collection folder (*-reg-users) in the input'
 BUNDLE=${bundles[0]}
-[[ ${BUNDLE##*/} == ${REG##*/} ]] || warning 'registry bundle name differs from reference'
+[[ ${BUNDLE##*/} == ${REG##*/} ]] || warning 'registry collection folder name differs from the reference VM'
 if [[ -e "$REG" ]]; then
     echo "kept: $REG"
 else
@@ -127,13 +130,16 @@ expected=(fa8a4af5fea7ceb0010ceaeab7466440708d9ef24cf8d0fbc0feb0d2ec3a7b8a 3104f
 index=0
 for name in registry directories; do
     read -r digest rest < <(sha256sum "$REG/$name.snap")
-    echo "$name.snap sha256=$digest"
-    if [[ $digest == "${expected[index]}" ]]; then echo 'reference snapshot matches'; else echo 'expected for another VM'; fi
+    if [[ $digest == "${expected[index]}" ]]; then
+        echo "$name.snap SHA-256 $digest: matches the reference VM"
+    else
+        echo "$name.snap SHA-256 $digest: differs from the reference VM (expected for a different VM)"
+    fi
     index=$((index + 1))
 done
 printf '%s\n' '# Paths read by the runner.' "EMU_SYSTEM32_DIR:PATH=$FULL/WINDOWS/System32" \
     "EMU_NLS_DIR:PATH=$FULL/WINDOWS/System32" > "$ROOT/bin/CMakeCache.txt"
-"$PY" -B -c 'import sys; sys.dont_write_bytecode=True; sys.path.insert(0,sys.argv[1]+"/Scripts/Script"); import round_runner as r; paths=r.check_emulator(sys.argv[1]+"/bin/pe_emulator"); print("mounts="+str(len(r.dump_mounts(*paths))))' "$ROOT" || fail 'runner check'
+"$PY" -B -c 'import sys; sys.dont_write_bytecode=True; sys.path.insert(0,sys.argv[1]+"/Scripts/Script"); import round_runner as r; paths=r.check_emulator(sys.argv[1]+"/bin/pe_emulator"); print("runner check passed: "+str(len(r.dump_mounts(*paths)))+" read-only mounts")' "$ROOT" || fail 'runner check'
 ldd "$ROOT/bin/pe_emulator" > "$WORK/ldd" 2>&1 || fail 'ldd failed'
 if grep -q 'not found' "$WORK/ldd"; then cat "$WORK/ldd"; fail 'missing shared library'; fi
 if (( warn )); then echo 'WARN: prepared with differences'; exit 1; fi

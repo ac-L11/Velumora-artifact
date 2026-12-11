@@ -6,15 +6,15 @@ The scripts and documentation in this repository are licensed under LICENSE.
 The binary dynamically uses the host C/C++ runtimes (glibc, libstdc++, and
 libgcc_s); these host libraries are not distributed in this repository.
 
-1. Unicorn 2.1.4
+1. Unicorn Engine 2.1.4
 
 Upstream: https://github.com/unicorn-engine/unicorn (tag 2.1.4).
-Unicorn is licensed under GPLv2 and is statically linked into the binary.
+Unicorn Engine is licensed under GPLv2 and is statically linked into the binary.
 It is based on QEMU. QEMU-derived portions have per-file licenses compatible
 with GPLv2, as described in qemu/LICENSE below. GLib-derived portions are
 licensed under the LGPL. Per-file copyright notices are provided in the
-Unicorn 2.1.4 source; the README section "Source code offer (GPLv2)" covers
-that source. The following texts are reproduced verbatim from Unicorn 2.1.4.
+Unicorn Engine 2.1.4 source; the README section "Source code offer (GPLv2)" covers
+that source. The following texts are reproduced verbatim from Unicorn Engine 2.1.4.
 
 ----- BEGIN unicorn-2.1.4/COPYING -----
 		    GNU GENERAL PUBLIC LICENSE

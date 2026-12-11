@@ -39,10 +39,10 @@ def atomic_json(path, data):
     os.replace(handle.name, path)
 
 def arguments():
-    parser = Parser(prog='./analyze.sh', description='Compare PFUZZER results.',
+    parser = Parser(prog='./analyze.sh', description='Compare an `explore pfuzzer` results folder with the published PFUZZER results.',
                     epilog='If run.sh rewrites SUMMARY.md, rerun ./analyze.sh to restore the section (reuses compare/).')
-    parser.add_argument('results_dir', type=Path)
-    parser.add_argument('--jobs', type=int, default=max(1, math.floor(physical_cores() * 0.8)))
+    parser.add_argument('results_dir', type=Path, help='completed explore pfuzzer results folder')
+    parser.add_argument('--jobs', type=int, default=max(1, math.floor(physical_cores() * 0.8)), metavar='N', help='parallel jobs (N >= 1; default: max(1, floor(physical cores x 0.8)))')
     args = parser.parse_args()
     if args.jobs < 1:
         raise ValueError('--jobs must be at least 1')
@@ -50,16 +50,16 @@ def arguments():
 
 def pfuzzer_revision():
     if not (ROOT / 'PINNED.txt').is_file():
-        raise ValueError('PFUZZER pin missing; run ./setup.sh first')
+        raise ValueError('PFUZZER entry missing in PINNED.txt; restore it with git checkout -- PINNED.txt')
     lines = (ROOT / 'PINNED.txt').read_text().splitlines()
-    prefix = 'PFUZZER (third-party comparison baseline): '
+    prefix = 'PFUZZER dataset and results: '
     for index, line in enumerate(lines[:-1]):
         if line.startswith(prefix):
             match = re.fullmatch(r'Commit: ([0-9a-fA-F]{40})', lines[index + 1])
             if line[len(prefix):] and match:
                 return match[1].lower()
             break
-    raise ValueError('PFUZZER pin missing; run ./setup.sh first')
+    raise ValueError('PFUZZER entry missing in PINNED.txt; restore it with git checkout -- PINNED.txt')
 
 def check_pfuzzer():
     revision = pfuzzer_revision()
@@ -116,7 +116,7 @@ def summary(out, revision, targets):
     lines = ['## PFUZZER comparison', '', f'PFUZZER commit: {revision[:12]}',
              'Baseline: `runs/round01`; exploration: `runs/round03`.',
              f'Compared samples: {compared}. Tool output: `compare/`.', '',
-             '| Rule | Win | Tie | Both zero | Loss | Our items | Their items |',
+             '| Counting rule | Win | Tie | Both zero | Loss | Our items | Their items |',
              '| --- | --- | --- | --- | --- | --- | --- |']
     for rule, ours, theirs in (('standing', 'ours_total', 'theirs_total'),
                                ('standing_copy', 'ours_total_copy', 'theirs_total'),
@@ -126,10 +126,12 @@ def summary(out, revision, targets):
             raise ValueError(f'invalid {rule} result in compare/standing.csv')
         values = [counts[key] for key in ('win', 'tie', 'both0', 'lose')]
         values += [sum(int(row[key]) for row in rows) for key in (ours, theirs)]
-        lines.append('| ' + rule + ' | ' + ' | '.join(map(str, values)) + ' |')
-    lines += ['', 'standing: our baseline union exploration items versus their baseline union fuzzing findings.',
-              'standing_copy: also counts calls from child processes running a self-copy.',
-              'standing_fold: also folds address-variation duplicates into one name.', '']
+        lines.append('| ' + {'standing': 'Baseline and exploration', 'standing_copy': 'Plus self-copy child processes', 'standing_fold': 'Plus folded address variants'}[rule] + ' | ' + ' | '.join(map(str, values)) + ' |')
+    lines += ['', 'Item: an API call that PFUZZER tracks (API name and the low 16 bits of its call address) or a persistence registry key, as in PFUZZER findings.',
+              'Win/Tie/Loss: per-sample item counts from our baseline and exploration versus PFUZZER baseline and fuzzing findings; Both zero: both counts are zero.',
+              'Self-copy: also counts calls from child processes running a copy of the sample.',
+              'Folded: combines items differing only in call address on both sides; the third row includes the second.',
+              'Per-sample results: compare/standing.csv (standing, standing_copy, standing_fold).', '']
     if short:
         lines += [f'Warning: {len(rows)} of {targets} targets compared; see compare/summary.md (missing or unreadable logs).', '']
     path = out / 'SUMMARY.md'

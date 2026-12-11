@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the deterministic Windows file inventory (maintainer tool)."""
+"""Build windows/windows_files.csv (used by the authors; not needed for evaluation)."""
 import sys
 sys.dont_write_bytecode = True
 import argparse
