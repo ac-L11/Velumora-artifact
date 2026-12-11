@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""기준 로그에서 규칙 하나짜리 탐색 정책을 만들고 실행·평가한다.
-
-python3 -B Script/explore_drive.py --round 90 --emulator E
-계획 = _workspace/00_planner/BM07_explore-drive.md · 설계 explore20.md X5.
-계획 = _workspace/00_planner/431_pfuzzer-explore-tools.md.
-"""
+"""Build single-rule exploration policies from baseline logs, then run and evaluate them."""
 import sys
 
 sys.dont_write_bytecode = True
@@ -26,7 +21,6 @@ import explore_eval
 import round_classify as rc
 import round_runner
 
-# [추측] 도구 규칙 — D199 (BM07): X2 표 그대로 (Src/nt/ExplorePolicy.cpp:18 ~ :21).
 SYSCALLS = ("NtOpenKey", "NtOpenKeyEx", "NtQueryAttributesFile", "NtOpenFile")
 RETIRE_FN = "LdrpInitializeProcess"
 BASE_ID = "empty"
@@ -39,7 +33,6 @@ LINE_FILTER = re.compile(rb"NtOpenKey|NtOpenFile|NtQueryAttributesFile|LdrpIniti
 
 
 def select_rows(pilot_path, prefixes):
-    """pilot 전체를 검사한 뒤 앞부분에 맞는 행을 원래 차례로 낸다."""
     with open(pilot_path, encoding="utf-8", newline="") as file:
         reader = csv.DictReader(file)
         if not {"set", "sha256", "category"} <= set(reader.fieldnames or ()):
@@ -53,7 +46,6 @@ def select_rows(pilot_path, prefixes):
 
 
 def pick_prefixes(rows, prefixes):
-    """앞부분을 검사하고 원래 차례로 선택한 줄을 낸다."""
     if not prefixes:
         return rows
     selected = set()
@@ -68,7 +60,6 @@ def pick_prefixes(rows, prefixes):
 
 
 def folder_rows(samples_root, set_name, prefixes):
-    """폴더 묶음의 샘플 줄을 이름 차례로 고른다."""
     rows = [dict(set=set_name, sha256=os.path.basename(path)[:-4],
                  category=round_runner.UNCATEGORIZED)
             for _, path in round_runner.folder_targets(samples_root, set_name)]
@@ -76,14 +67,12 @@ def folder_rows(samples_root, set_name, prefixes):
 
 
 def drive_rows(args):
-    """폴더 묶음 지정이 있으면 pilot 대신 원본 폴더를 읽는다."""
     if args.set:
         return folder_rows(args.samples_root, args.set, args.sha)
     return select_rows(args.pilot, args.sha)
 
 
 def usable_target(text):
-    """빈 대상·제어 글자·UTF-8로 못 쓰는 대상을 거른다."""
     if not isinstance(text, str) or not text or any(ord(char) < 32 for char in text):
         return False
     try:
@@ -94,12 +83,8 @@ def usable_target(text):
 
 
 def scan_candidates(lines):
-    """모든 호출의 본 수를 세고 첫 적격 자리만 고른다."""
     counts, done, retired = collections.Counter(), set(), set()
     candidates, skipped = [], 0
-    # [추측] 도구 규칙 — D199 (BM07): B 첫 은퇴 뒤 자리, F 은퇴 로그 판정 (32 비트 pid 포함 — BX04Wa), G 대상 거르기.
-    # Src/nt/ExplorePolicy.cpp:524 ~ :545 본 수·글 비교, Src/nt/Syscall.cpp:1198 ~ :1202 적격.
-    # Src/ntdll/LdrInit.cpp:7515 ~ :7516 은퇴, ext/cppcore/Src/300_Formatter/JSONFunctions.cpp:28 ~ :29.
     for line in lines:
         if not LINE_FILTER.search(line):
             continue
@@ -125,7 +110,6 @@ def scan_candidates(lines):
 
 
 def read_base(sample_dir, set_name, sha):
-    """기준 meta와 로그를 검사하고 후보 또는 실패 칸을 낸다."""
     meta, error = rc.load_meta(sample_dir, sha, set_name)
     if error is not None:
         return "meta", [], None
@@ -147,29 +131,24 @@ def read_base(sample_dir, set_name, sha):
 
 
 def scan_sample(task):
-    """샘플 하나의 전체 후보 수와 상한 안 후보를 낸다."""
     set_name, sha, sample_dir, cap = task
     base, candidates, skipped = read_base(sample_dir, set_name, sha)
     return (base, len(candidates), skipped, candidates[:cap]) if base == "ok" else (base, None, None, [])
 
 
 def policy_name(index, cap):
-    """상한 자릿수에 맞춘 정책 이름을 낸다."""
     return f"f{index:0{len(str(cap))}d}"
 
 
 def policy_text(policy_id, rules):
-    """대상 글을 날 UTF-8로 보존하는 정책 JSON을 낸다."""
     return json.dumps({"id": policy_id, "rules": rules}, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
 def exe_path(samples_root, set_name, sha):
-    """원본 샘플의 절대 경로를 낸다."""
     return os.path.join(round_runner.samples_dir(os.path.abspath(samples_root), set_name), sha + ".exe")
 
 
 def policy_path(round_dir, sha, policy_id):
-    """공용 빈 정책과 샘플별 규칙 정책 경로를 낸다."""
     folder = os.path.join(round_dir, "policies")
     if policy_id not in (BASE_ID, CONTROL_ID):
         folder = os.path.join(folder, sha)
@@ -177,27 +156,22 @@ def policy_path(round_dir, sha, policy_id):
 
 
 def job_line(row, round_dir, samples_root, policy_id):
-    """실행기가 읽는 작업 한 줄을 낸다."""
     return (f"{row['set']},{exe_path(samples_root, row['set'], row['sha256'])},"
             f"{policy_path(round_dir, row['sha256'], policy_id)}\n")
 
 
 def base_jobs(rows, round_dir, samples_root):
-    """샘플마다 기준 다음 대조 작업을 놓는다."""
     return "".join(job_line(row, round_dir, samples_root, policy) for row in rows
                    for policy in (BASE_ID, CONTROL_ID))
 
 
 def rule_jobs(rows, ids, round_dir, samples_root):
-    """샘플마다 같은 번째 정책을 돌아가며 놓는다."""
-    # [추측] 도구 규칙 — D199 (BM07): A 물결 경계 없이 실행기 K, 작업만 돌아가며 놓는다.
     return "".join(job_line(row, round_dir, samples_root, ids[row["sha256"]][wave])
                    for wave in range(max((len(value) for value in ids.values()), default=0))
                    for row in rows if wave < len(ids[row["sha256"]]))
 
 
 def runner_argv(args, jobs_path):
-    """준 한도만 공용 실행기 인자에 덧붙인다."""
     argv = ["explore", "--round", args.round, "--emulator", args.emulator, "--targets", jobs_path,
             "--out-root", args.runs_root, "--per-sample", str(args.per_sample)]
     for option, key in LIMITS:
@@ -208,14 +182,11 @@ def runner_argv(args, jobs_path):
 
 
 def settings(args):
-    """실험 결과를 바꾸는 여섯 설정을 낸다."""
     return dict(emulator_sha256=round_runner.file_sha256(args.emulator), cap=args.cap, api=args.api,
                 timeout=args.timeout, mem=args.mem, log_max=args.log_max)
 
 
 def guard_settings(path, expected):
-    """기존 설정을 못 읽거나 값이 다르면 쓰기 전에 거부한다."""
-    # [추측] 도구 규칙 — D199 (BM07): J drive.json으로 판·상한이 섞이는 것을 막는다.
     if not os.path.lexists(path):
         return False
     try:
@@ -229,7 +200,6 @@ def guard_settings(path, expected):
 
 
 def write_base(rows, args, round_dir):
-    """빈 정책 둘과 기준 작업 목록을 쓴다."""
     os.makedirs(os.path.join(round_dir, "policies"), exist_ok=True)
     for policy in (BASE_ID, CONTROL_ID):
         rc.write_text_atomic(policy_path(round_dir, "", policy), policy_text(policy, []))
@@ -239,7 +209,6 @@ def write_base(rows, args, round_dir):
 
 
 def scan_rows(rows, args, round_dir):
-    """pilot 차례를 보존해 기준 로그들을 읽는다."""
     tasks = [(row["set"], row["sha256"], os.path.join(round_dir, row["set"], row["sha256"], BASE_ID), args.cap)
              for row in rows]
     if args.scan_jobs == 1:
@@ -249,7 +218,6 @@ def scan_rows(rows, args, round_dir):
 
 
 def write_policies(row, picked, cap, round_dir):
-    """한 샘플의 정책을 쓰고 CSV 행들을 낸다."""
     output = []
     for index, (syscall, target, nth, seq, pid) in enumerate(picked, 1):
         policy = policy_name(index, cap)
@@ -263,7 +231,6 @@ def write_policies(row, picked, cap, round_dir):
 
 
 def write_outputs(rows, results, args, round_dir):
-    """정책 파일 뒤에 요약 둘과 규칙 작업 목록을 쓴다."""
     drive, policies, ids = [], [], {}
     for row, (base, total, skipped, picked) in zip(rows, results):
         added = write_policies(row, picked, args.cap, round_dir)
@@ -281,7 +248,6 @@ def write_outputs(rows, results, args, round_dir):
 
 
 def run(args):
-    """설정 검사부터 기준·규칙 실행과 평가까지 순서대로 잇는다."""
     rows = drive_rows(args)
     round_dir = os.path.join(os.path.abspath(args.runs_root), "round" + args.round)
     round_runner.check_round_mode(round_dir, round_runner.MODE_EXPLORE)
@@ -309,7 +275,6 @@ def run(args):
 
 
 def positive_int(text):
-    """1 이상 정수만 인자로 받는다."""
     value = int(text)
     if value < 1:
         raise argparse.ArgumentTypeError("must be at least 1")
@@ -317,7 +282,6 @@ def positive_int(text):
 
 
 def parse_args(argv):
-    """드라이버 옵션과 실행기에 넘길 한도를 읽는다."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--round", type=round_runner.round_arg, required=True)
     parser.add_argument("--emulator", required=True)
@@ -337,7 +301,6 @@ def parse_args(argv):
 
 
 def main(argv=None):
-    """입력·파일 오류는 종료 2로 알린다."""
     args = parse_args(argv)
     try:
         return run(args)

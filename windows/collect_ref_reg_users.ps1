@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Dump five registry roots (raw key/value bytes as JSON lines) and a name/size listing of five disk
-    roots for PE_emulator, then pack them into one tar.gz.
+    roots for the emulator, then pack them into one tar.gz.
 
 .DESCRIPTION
     Registry roots (NT paths; the user is the one who runs this script):
@@ -50,7 +50,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $sw = [Diagnostics.Stopwatch]::StartNew()
-$TargetBuild  = '26100.9457'       # build PE_emulator emulates
+$TargetBuild  = '26100.9457'       # build the emulator emulates
 $MinFreeBytes = 3GB
 $Utf8NoBom    = New-Object Text.UTF8Encoding $false
 
@@ -544,7 +544,7 @@ if ($free -ne $null -and $free -lt $MinFreeBytes -and -not $Force) {
 $cv        = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 $fullBuild = "{0}.{1}" -f $cv.CurrentBuild, $cv.UBR
 if ($fullBuild -ne $TargetBuild) {
-    Write-Warning ("This VM is build {0}, PE_emulator emulates {1}. Continuing (the build is in the folder name)." -f $fullBuild, $TargetBuild)
+    Write-Warning ("This VM is build {0}, the emulator emulates {1}. Continuing (the build is in the folder name)." -f $fullBuild, $TargetBuild)
 }
 
 # ---------- output folder ----------
@@ -688,4 +688,4 @@ Write-Host ("archive : {0} bytes  sha256 {1}" -f $archiveBytes, $archiveSha)
 Write-Host ("errors  : {0}  (see errors.log)   tar exit: {1}" -f $errCount, $tarExit)
 Write-Host ("time    : {0:N0} s" -f $sw.Elapsed.TotalSeconds)
 if ($tarExit -ne 0) { Write-Warning "tar failed: registry\ and disk\ were kept and no .sha256 was written. See errors.log." }
-Write-Host "next    : copy this whole folder to the host PE_emulator/ms/bin/ (do not extract)"
+Write-Host "next    : copy this whole folder to the host (see windows/README.md; do not extract)"

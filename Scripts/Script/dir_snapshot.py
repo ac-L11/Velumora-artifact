@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""진짜 NTFS 색인 대신 호스트에서 엮음: 폴더 이름만 담는 우리 스냅숏.
-
-[정적] run47: NtCreateFile → IopCreateFile → … → IopParseDevice → 파일 시스템.
-little endian, 위치는 파일 처음부터. 머리 80 B = <8sIII32s12sQQ:
-DIRSNAP1, version=1, records(뿌리 포함), folders(records-1), full_build ASCII
-32 B(NUL 채움), archive_sha256 앞 12 ASCII, 뿌리 기록 위치, 파일 크기.
-기록 = u32 하위 수 + 하위마다 [u32 이름 바이트 수 + UTF-16LE(NUL 없음)
-+ u64 하위 기록 위치]. denied·skip은 하위 0. 뿌리는 이름 없는 C:\\ 기록.
-하위 차례는 ASCII 소문자만 대문자로 접은 (팀원 files.cpp fold 와 같은 방향) 이름의 UTF-16BE 바이트 차례(UTF-16 코드 단위 차례).
-기록 차례는 뿌리 먼저 너비 우선, 정렬된 하위 차례. 끝 8 B = DIREND01.
-뺀 목록은 UTF-8(BOM 없음), LF CSV, Rule,Path,Folders 머리와 맨 위 폴더별
-바꾼 전체 경로·하위 포함 수. 줄은 ASCII 소문자만 대문자로 접은 (팀원 files.cpp fold 와 같은 방향) Path의 UTF-16 코드 단위 차례.
-두 결과의 누출 검사 뒤 각 파일을 같은 폴더의 임시 파일에서 원자 교체한다.
-474b: layout 2 sha 줄 · kd_bundle · identity_map.csv (code / drop / ignore, 표 밖 Kind identity_kind_unmapped) · identity_drop (제외 CSV <종류> 가림) · C:\\vmcollect 제외.
-종료: 0 씀, 1 묶음 꼴·나무·이름·누출 문제, 2 인자·경로·출처 읽기 실패.
-"""
+"""Build a folder-name snapshot of the VM file system from the VM collection."""
 import sys
 
 sys.dont_write_bytecode = True
@@ -36,15 +21,13 @@ MAGIC, END = b'DIRSNAP1', b'DIREND01'
 ASCII_FOLD = str.maketrans('abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')
 INCLUDED = ('dir', 'denied', 'skip')
 
-# [수집] reg-users disk/tree.csv. 규칙 표는 이곳 하나에서 차례대로 적용한다.
 RULES = (
-    ('vmware', None),  # D107: 이름 한 칸에 vmware가 듦.
-    ('leftover', (  # D107 덧줄, 계획 A02_dir-snapshot.md 표.
-        # 474b: 묶음 3 은 출력 폴더가 C: 위 — [수집] nokd info.txt output_on_system_drive (tree.csv skip 1 줄)
+    ('vmware', None),
+    ('leftover', (
         r'C:\ref', r'C:\windows-pe-internals-main', r'C:\새 폴더', r'C:\vmcollect')),
-    ('profile_files', (  # D107 덧줄: 세 폴더 자체는 남긴다.
+    ('profile_files', (
         r'C:\Users\*\Desktop\*', r'C:\Users\*\Documents\*', r'C:\Users\*\Downloads\*')),
-    ('dev', (  # D107 덧줄, 계획 표의 18 경로.
+    ('dev', (
         r'C:\Program Files\Application Verifier',
         r'C:\Program Files (x86)\Application Verifier',
         r'C:\Program Files (x86)\Microsoft SDKs',
@@ -63,7 +46,7 @@ RULES = (
         r'C:\Users\*\AppData\Local\Microsoft\VisualStudio',
         r'C:\Users\*\AppData\Local\Microsoft\VSApplicationInsights',
         r'C:\Users\*\AppData\Roaming\Visual Studio Setup')),
-    ('vmware_driver', (  # 사용자 Q1 (A02, 2026-11-16).
+    ('vmware_driver', (
         r'C:\Windows\System32\DRVSTORE\vmhgfs_*',
         r'C:\Windows\System32\DRVSTORE\vmmemctl_*',
         r'C:\Windows\System32\DRVSTORE\vmrawdsk_*',
@@ -78,17 +61,14 @@ RULES = (
 
 
 def ascii_fold(text):
-    """팀원 files.cpp fold 와 같음: ASCII 소문자만 대문자로 접는다."""
     return text.translate(ASCII_FOLD)
 
 
 def order(text):
-    """UTF-16 코드 단위 차례의 비교 열쇠를 만든다."""
     return ascii_fold(text).encode('utf-16-be')
 
 
 def path_key(path, kind):
-    """경로 꼴을 확인하고 뿌리의 끝 구분자만 뺀 열쇠를 만든다."""
     if path == 'C:\\':
         if kind != 'dir':
             raise rs.SnapshotError('tree_path')
@@ -99,7 +79,6 @@ def path_key(path, kind):
 
 
 def read_tree(folder, stats):
-    """CSV를 검증하고 같은 열쇠의 첫 줄만 보존한다."""
     rows = {}
     with open(os.path.join(folder, 'disk', 'tree.csv'), encoding='utf-8-sig', newline='') as handle:
         reader = csv.reader(handle)
@@ -121,7 +100,6 @@ def read_tree(folder, stats):
 
 
 def make_tree(rows, rules, counts):
-    """부모가 dir인지 확인하고 이름을 한 칸씩 바꾼다."""
     names, children = {'C:': ''}, collections.defaultdict(list)
     seen = collections.defaultdict(set)
     for key, (path, kind) in rows.items():
@@ -145,7 +123,6 @@ def make_tree(rows, rules, counts):
 
 
 def path_matches(parts, pattern):
-    """깊이가 같은 경로의 칸마다 같음·전체 별·끝 별을 비교한다."""
     wanted = ascii_fold(pattern).split('\\')
     if len(parts) != len(wanted):
         return False
@@ -154,7 +131,6 @@ def path_matches(parts, pattern):
 
 
 def match_rule(path, name):
-    """표에서 처음 맞는 규칙 이름만 돌려준다."""
     parts = ascii_fold(path).split('\\')
     for rule, patterns in RULES:
         if patterns is None:
@@ -166,7 +142,6 @@ def match_rule(path, name):
 
 
 def subtree_sizes(children):
-    """너비 우선 목록을 거꾸로 읽어 아래 통째의 폴더 수를 센다."""
     queue, sizes = ['C:'], {}
     for key in queue:
         queue.extend(children.get(key, ()))
@@ -176,7 +151,6 @@ def subtree_sizes(children):
 
 
 def filter_tree(names, children, stats, rules):
-    """뿌리부터 걸러 맨 위 제외 줄과 남은 너비 우선 목록을 만든다."""
     sizes = subtree_sizes(children)
     queue, kept, excluded = [('C:', 'C:')], {}, []
     for key, path in queue:
@@ -197,7 +171,6 @@ def filter_tree(names, children, stats, rules):
 
 
 def pack_snapshot(info, queue, names, children):
-    """너비 우선으로 기록을 놓고 하위 위치 칸을 채운다."""
     build = info.get('full_build', '').encode('ascii')
     sha = info.get('archive_sha256', '')[:12].encode('ascii')
     if not build or len(build) > 32 or len(sha) != 12:
@@ -218,7 +191,6 @@ def pack_snapshot(info, queue, names, children):
 
 
 def pack_excluded(excluded):
-    """맨 위 제외 폴더만 경로 차례의 UTF-8 CSV로 만든다."""
     handle = io.StringIO(newline='')
     writer = csv.writer(handle, lineterminator='\n')
     writer.writerow(('Rule', 'Path', 'Folders'))
@@ -227,7 +199,6 @@ def pack_excluded(excluded):
 
 
 def build_blobs(folder, guest_path, token_path, map_path=rs.IDENTITY_MAP):
-    """두 결과를 모두 만든 뒤 누출 검사까지 끝낸다."""
     guest, subs = rs.read_sources(guest_path, token_path)
     identity, drops, info = rs.read_bundle_meta(folder, map_path)
     rules = rs.replacements(identity, guest, subs, drops)
@@ -250,7 +221,6 @@ def build_blobs(folder, guest_path, token_path, map_path=rs.IDENTITY_MAP):
 
 
 def atomic_write(destination, blob):
-    """같은 폴더의 임시 파일로 쓰고 실패 때 임시 파일을 지운다."""
     path = None
     try:
         with tempfile.NamedTemporaryFile(dir=os.path.dirname(os.path.abspath(destination)), delete=False) as handle:
@@ -264,7 +234,6 @@ def atomic_write(destination, blob):
 
 
 def cmd_build(args):
-    """검사한 두 결과를 쓰고 값 없는 수만 이름 차례로 출력한다."""
     started = time.monotonic()
     blob, excluded, stats, counts = build_blobs(
         rr.bundle_folder(args.folder), args.guest_source, args.token_source, args.identity_map)
@@ -280,7 +249,6 @@ def cmd_build(args):
 
 
 def main(argv=None):
-    """오류의 원문 대신 정해진 종류만 알린다."""
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True).add_parser('build')
     sub.add_argument('folder')

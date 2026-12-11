@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""사용: explore_async.py --round RR --emulator E --pick paper|ours|prio.
-
-계획 = _workspace/00_planner/501_async-queue.md · 514_explore-prio.md (prio).
-"""
+"""Run exploration executions for the selected samples from one asynchronous work queue."""
 
 import argparse
 import concurrent.futures
@@ -36,42 +33,31 @@ import explore_fuzz as ef
 import round_classify as rc
 import round_runner as rr
 
-# [추측] 도구 규칙 — 501: 실행·읽기가 같은 칸을 쓰며 예산에는 기준도 포함한다.
 POLL_SECONDS, FLUSH_SECONDS, CPU_WINDOW_S = 0.05, 10.0, 2.0
 ASYNC_COLUMNS = ("set", "sha256", "policy", "parent", "epoch", "launch", "finish", "start_utc",
                  "limit_s", "wall_s", "result", "rules", "ops", "rejected", "new_queries",
                  "new_items", "new_blocks", "kept", "significance")
 ASYNC_SAMPLE_COLUMNS = ("set", "sha256", "base", "accesses", "runs", "kept", "epochs", "refills",
                         "budget_s", "spent_s", "end")
-# [추측] 도구 규칙 — 509 (D452): 벽시계 창과 실제 실행 사용량은 따로 센다.
 WALL_SAMPLE_COLUMNS = ("order", "base_from", "base_wall_s", "start_utc", "wall_s",
                        "run_wall_s", "core_use", "cpu_s", "gens", "fills")
-# [추측] 도구 규칙 — 510 (D450): 인사 기한과 fork 전용 표는 끔 길과 분리한다.
 HELLO_SECONDS = 10.0
 FORK_COLUMNS = ("via", "fork_seq", "slot_s")
 FORK_SAMPLE_COLUMNS = ("seeds", "chains", "seed_wall_s", "branched", "fallback", "lost", "asks", "unrun")
 COMPLETE = frozenset(("budget", "exhausted", "cap", "wall"))
-# [추측] 도구 규칙 — 514 (D463): 고르개 이름 · 읽기 글자 · prio 질문 무게 (D467 q1 · q2 · q4).
 PICK_PREFIX = {"paper": "p", "ours": "o", "prio": "r"}
 SCAN_PREFIX = {"paper": "p", "ours": "d", "prio": "p"}
 PRIO_WEIGHTS = {
-    # [관찰] r74 · r77 장부 (514 셈) — 같은 API 접근 ≤ 5 ↔ > 30 새 블록 MH 비 1.8 ~ 2.8 ↔ 0.61 ~ 0.80
     "small_api": 2, "small_api_max": 5,
-    # [관찰] r74 · r77 장부 (514 셈) — 원래 성공 (fail 후보) I 1.09 ~ 1.19 · B 1.25 ~ 1.29
     "fail": 1.5,
-    # [관찰] r74 · r77 장부 (514 셈) — anon ↔ exe I 0.83 ↔ 1.00 · 0.23 ↔ 0.76
     "anon": 0.5,
-    # [관찰] r74 · r77 장부 (514 셈) — 처음 ↔ 다시 1.52 ↔ 0.45 · 0.93 ↔ 0.79 · D467 q2
     "untouched": 3,
-    # [관찰] r74 · r77 장부 (514 셈) — 물려받은 규칙 고침 0.60 ~ 1.12 · clock~ 3.0 / 3.2
     "rule": 0.5, "rule_keep": 1, "rule_keep_ops": ["clock", "image_dir", "image_path"],
-    # [관찰] r74 · r77 장부 (514 셈) — exe 자리 자식 6.1 · 9.2 · D467 q1
     "image_p": 0.5,
 }
 
 
 def fork_child(run, node):
-    """부모를 그대로 품고 실제로 물을 수 있는 새 규칙만 가른다."""
     run["parent_rules"] = node["rules"]
     run["parent_seqs"] = {(a["syscall"], a["target"]): a["seq"]
                           for a in reversed(node["accesses"]) if "seq" in a}
@@ -95,13 +81,11 @@ def fork_child(run, node):
 
 
 def policy_key(rules):
-    """모든 규칙을 포함하여 순서와 무관한 정책 열쇠를 만든다."""
     return tuple(sorted(json.dumps(rule, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
                         for rule in rules))
 
 
 def rule_values(rule, node):
-    """물려받은 규칙의 값 칸과 허용 목록을 낸다."""
     op, name = rule["op"], rule["syscall"]
     if op == "fail":
         return "status", tuple(f"0x{value:08x}" for value in ef.FAIL_STATUSES[name])
@@ -117,16 +101,12 @@ def rule_values(rule, node):
 
 
 class PaperPicker:
-    """논문의 같은 무게 접근 추첨과 규칙 변경·삭제를 다룬다."""
-
     def __init__(self, row, args, base):
-        """일반 추첨과 시간 추첨에 독립된 난수열을 준비한다."""
         self.rng = random.Random(f"{args.seed}:p:{row['sha256']}")
         self.clock_rng = random.Random(f"{args.seed}:p:{row['sha256']}:clock")
         self.args, self.policies = args, {policy_key([])}
 
     def accesses(self, node):
-        """새 접근·exe 자리·CPU·기존 규칙을 지정된 차례로 합친다."""
         result = [access for access in node["accesses"] if access["syscall"]]
         ops = {rule["op"] for rule in node["rules"]}
         choices = []
@@ -142,11 +122,9 @@ class PaperPicker:
         return result + [dict(rule_index=index) for index in range(len(node["rules"]))]
 
     def has_accesses(self, node):
-        """기존 규칙도 포함하여 바꿀 자리가 있는지 본다."""
         return bool(self.accesses(node))
 
     def mutate(self, rule, node):
-        """값이 다르면 변경과 삭제 중 하나를 고르고 아니면 삭제한다."""
         field, values = rule_values(rule, node)
         others = [value for value in values if value != rule[field]]
         action = self.rng.choice(("change", "drop")) if others else "drop"
@@ -154,9 +132,7 @@ class PaperPicker:
             return None, rule["op"] + "-"
         return dict(rule, **{field: self.rng.choice(others)}), rule["op"] + "~"
 
-    # PFUZZER PDF p6: 접근마다 같은 동전, 연산자와 값은 고르게 고른다.
     def draw(self, node):
-        """동전을 먼저 모두 던지고 부모 변경 뒤 새 규칙을 붙인다."""
         accesses = self.accesses(node)
         p = min(1.0, self.args.expect_rules / len(accesses))
         coins = [self.rng.random() < p for _ in accesses]
@@ -173,9 +149,7 @@ class PaperPicker:
         return ([rule for rule in rules if rule is not None] + new + clock,
                 [rule["op"] for rule in new] + edits + [rule["op"] for rule in clock])
 
-    # PFUZZER PDF p7 각주 3: 시간은 별도 추첨으로 고른다.
     def pick_clock(self, node):
-        """시간을 물었고 물려받은 clock이 없을 때 동전과 값을 늘 뽑는다."""
         if node["time"] is None or any(rule["op"] == "clock" for rule in node["rules"]):
             return []
         coin = self.clock_rng.random() < self.args.time_p
@@ -183,7 +157,6 @@ class PaperPicker:
         return [dict(syscall="", target="", nth=0, op="clock", value=value)] if coin else []
 
     def child(self, sample, node):
-        """모든 연산자를 포함한 중복 검사를 통과한 자식 하나를 낸다."""
         for _ in range(ef.PICK_RETRIES + 1):
             rules, ops = self.draw(node)
             key = policy_key(rules)
@@ -194,19 +167,14 @@ class PaperPicker:
 
 
 class OursPicker:
-    """옛 팔 d의 난수 부름과 중복 규칙을 그대로 재사용한다."""
-
     def __init__(self, row, args, base):
-        """옛 고르개 하나를 샘플 수명 동안 유지한다."""
         options = SimpleNamespace(cap=args.cap or sys.maxsize, wave=1, seed=args.seed, skip_op=None)
         self.old = ef.SampleFuzz(row, options, "d", base)
 
     def has_accesses(self, node):
-        """옛 팔처럼 새 접근 유무만 본다."""
         return bool(node["accesses"])
 
     def child(self, sample, node):
-        """일반 규칙·시계·자기 경로·CPU를 옛 차례로 뽑는다."""
         self.old.current, self.old.made = node, sample.made
         self.old.budget = sample.open_epoch()["remaining"]
         new = self.old.new_rules()
@@ -218,12 +186,8 @@ class OursPicker:
         return node["rules"] + new, [rule["op"] for rule in new]
 
 
-# [추측] 도구 규칙 — 514 (D463): paper 목록 위에 질문 무게 동전 · exe 자리 따로 동전 · 처음 건드림 덤 (D467 q1 · q2 · q4).
 class PrioPicker(PaperPicker):
-    """질문 무게와 독립된 exe 자리 추첨으로 새 접근을 우선한다."""
-
     def __init__(self, row, args, base):
-        """일반·시계·exe 자리 난수열과 받아들인 접근 집합을 만든다."""
         seed = f"{args.seed}:r:{row['sha256']}"
         self.rng = random.Random(seed)
         self.clock_rng = random.Random(seed + ":clock")
@@ -232,7 +196,6 @@ class PrioPicker(PaperPicker):
         self.weights, self.touched, self.last_new = PRIO_WEIGHTS, set(), []
 
     def split(self, node):
-        """paper 목록에서 새 exe 자리 항목 하나만 따로 뗀다."""
         items, image = [], None
         for item in self.accesses(node):
             if (image is None and "rule_index" not in item and not item["syscall"]
@@ -243,7 +206,6 @@ class PrioPicker(PaperPicker):
         return items, image
 
     def weight(self, item, node, groups):
-        """규칙 종류와 질문 무리·호출자·첫 선택 여부로 무게를 낸다."""
         if "rule_index" in item:
             op = node["rules"][item["rule_index"]]["op"]
             return self.weights["rule_keep" if op in self.weights["rule_keep_ops"] else "rule"]
@@ -259,7 +221,6 @@ class PrioPicker(PaperPicker):
         return weight
 
     def draw(self, node):
-        """무게 동전을 모두 던진 뒤 새 규칙·부모 고침·시계를 합친다."""
         items, image = self.split(node)
         groups = Counter(a["api_fn"] for a in node["accesses"] if a["syscall"] and a.get("api_fn"))
         weights = [self.weight(item, node, groups) for item in items]
@@ -284,7 +245,6 @@ class PrioPicker(PaperPicker):
                 [rule["op"] for rule in new] + edits + [rule["op"] for rule in clock])
 
     def child(self, sample, node):
-        """중복 검사를 통과한 새 syscall과 CPU 접근만 건드림으로 센다."""
         picked = super().child(sample, node)
         if picked is not None:
             for rule in self.last_new:
@@ -296,13 +256,11 @@ class PrioPicker(PaperPicker):
 
 
 def empty_scan(status="scan"):
-    """읽기 실패를 새로움 없는 결과로 나타낸다."""
     return dict(status=status, rejected=0, accesses=[], queries=set(), items=set(), blocks=set(),
                 time=None, self_copy=[], cpuid=None)
 
 
 def run_meta(run, row):
-    """meta가 불완전하면 실행기가 잰 시간으로 대신한다."""
     meta, error = rc.load_meta(run["folder"], row["sha256"], row["set"])
     try:
         if error:
@@ -316,10 +274,7 @@ def run_meta(run, row):
 
 
 class AsyncSample:
-    """샘플 하나의 과금·예약·열린 epoch와 완료 기록을 보관한다."""
-
     def __init__(self, row, args, jobs=1, order=0):
-        """기준 실행 전의 빈 샘플 상태를 만든다."""
         self.row, self.args = row, args
         self.prefix = PICK_PREFIX[args.pick]
         self.scan_prefix = SCAN_PREFIX[args.pick]
@@ -338,16 +293,13 @@ class AsyncSample:
         self.fork_counts = dict.fromkeys(FORK_SAMPLE_COLUMNS, 0)
 
     def activate(self, now, cpu):
-        """샘플의 실행 창과 CPU 통계 시작점을 기록한다."""
         self.t0, self.deadline = now, now + self.args.wall_s
         self.start_utc, self.cpu0 = rr.utc_now(), cpu
 
     def limit_reason(self):
-        """실행 최소 시간보다 작아진 한도의 끝말을 낸다."""
         return "wall" if self.args.wall_s else "budget"
 
     def limit(self):
-        """아직 예약하지 않은 예산 안에서 실행 한도를 낸다."""
         if self.args.wall_s:
             value = 0 if self.deadline is None else min(self.args.timeout, self.deadline - time.monotonic())
             return max(0.0, math.floor(value * 1000 + 1e-6) / 1000)
@@ -357,7 +309,6 @@ class AsyncSample:
         return max(0.0, math.floor(value * 1000 + 1e-6) / 1000)
 
     def next_run(self):
-        """기준을 먼저 내고 결과를 기다린 뒤 예산 안의 자식을 낸다."""
         if self.end or (self.args.wall_s and self.t0 is None):
             return None
         limit = self.limit()
@@ -379,7 +330,6 @@ class AsyncSample:
         return None
 
     def base_run(self, limit):
-        """판 검사를 마친 기준이 있으면 재사용하고 아니면 새로 돌린다."""
         run = dict(id=ed.BASE_ID, rules=[], parent="", epoch=0, ops=[])
         if self.args.wall_s and self.args.base_round:
             folder = os.path.join(os.path.abspath(self.args.runs_root), "round" + self.args.base_round,
@@ -393,7 +343,6 @@ class AsyncSample:
         return self.reserve(run, limit)
 
     def reserve(self, run, limit):
-        """실행과 읽기가 모두 끝날 때까지 한도와 작업 수를 예약한다."""
         self.launch += 1
         self.pending += 1
         if not self.args.wall_s:
@@ -401,11 +350,9 @@ class AsyncSample:
         return dict(run, limit_s=limit, launch=self.launch)
 
     def open_epoch(self):
-        """아직 자식을 낼 수 있는 가장 늦은 epoch를 찾는다."""
         return next((epoch for epoch in reversed(self.opened) if epoch["remaining"] > 0), None)
 
     def refill(self):
-        """열린 epoch가 없을 때 사용 가능한 정책만 재충전한다."""
         usable = [node for node in self.queue if node["id"] not in self.exhausted
                   and self.picker.has_accesses(node)]
         if not usable or self.args.energy[3] == 0:
@@ -417,7 +364,6 @@ class AsyncSample:
         return True
 
     def fill(self):
-        """열린 조를 기다리는 빈 칸에 부모 하나의 에너지만 더한다."""
         usable = [node for node in self.queue if node["id"] not in self.exhausted
                   and self.picker.has_accesses(node)]
         if not usable or not self.args.energy[3]:
@@ -429,7 +375,6 @@ class AsyncSample:
         return True
 
     def epoch_size(self, remaining):
-        """남은 창과 끝난 실행의 평균 시간으로 조 크기를 자른다."""
         if not self.args.wall_s:
             return remaining
         average = self.finished_wall / self.finished_runs if self.finished_runs else self.args.timeout
@@ -437,9 +382,7 @@ class AsyncSample:
         slots = self.jobs * max(1, math.floor((self.deadline - time.monotonic()) / length))
         return min(remaining, slots)
 
-    # PFUZZER PDF p6: 점수 우선, 재충전 뒤에는 오래된 정책 우선이다.
     def start_epoch(self):
-        """살아 있는 부모 에너지를 새 epoch로 옮기거나 결과를 기다린다."""
         while True:
             live = [node for node in self.queue if node["energy"] > 0]
             if not live:
@@ -460,7 +403,6 @@ class AsyncSample:
             return epoch
 
     def make_child(self):
-        """열린 epoch를 소비하고 다 쓴 부모는 다시 뽑지 않는다."""
         while True:
             epoch = self.open_epoch() or self.start_epoch()
             if epoch is None:
@@ -482,12 +424,10 @@ class AsyncSample:
             return fork_child(run, epoch["node"]) if getattr(self.args, "fork", False) else run
 
     def significance(self, result):
-        """항목·질문·블록의 고유 수에 설정한 무게를 곱한다."""
         return sum(weight * len(result[key]) for weight, key in
                    zip(self.args.weights, ("items", "queries", "blocks")))
 
     def node(self, run, result):
-        """두 고르개가 공통으로 쓰는 정책 노드를 만든다."""
         sig = self.significance(result)
         return dict(id=run["id"], rules=run["rules"], score=sig, energy=0, order=run.get("order", 0),
                     accesses=result["accesses"], sig=sig, time=result.get("time"),
@@ -495,7 +435,6 @@ class AsyncSample:
                     parent=run["parent"], epoch=run["epoch"], gen=run.get("gen", 0))
 
     def record_base(self, run, result):
-        """기준의 본 집합을 채우고 첫 부모와 고르개를 만든다."""
         self.base = result["status"]
         if self.base != "ok":
             return
@@ -509,7 +448,6 @@ class AsyncSample:
         self.queue.append(node)
 
     def record_child(self, run, result, row):
-        """완료 차례로 새로움을 합치고 살아남은 정책을 epoch에 모은다."""
         epoch = next(e for e in self.opened if e["number"] == run["epoch"])
         epoch["pending"] -= 1
         if result["status"] != "ok":
@@ -524,9 +462,7 @@ class AsyncSample:
             self.kept += 1
             epoch["fresh"].append(self.node(run, result))
 
-    # PFUZZER PDF p6: 마지막 자식 기록 뒤에만 점수와 에너지를 배분한다.
     def end_epochs(self):
-        """남은 자식과 읽기가 없는 epoch의 새 정책을 대기열에 넣는다."""
         for epoch in list(self.opened):
             if epoch["remaining"] or epoch["pending"]:
                 continue
@@ -538,7 +474,6 @@ class AsyncSample:
             self.opened.remove(epoch)
 
     def record(self, run, result):
-        """meta와 읽기를 반영하고 예약을 실제 실행 시간으로 바꾼다."""
         wall, start, result_word, error = run_meta(run, self.row)
         self.record_wall(run, wall)
         self.spent += min(wall, run["limit_s"])
@@ -567,7 +502,6 @@ class AsyncSample:
         return row
 
     def record_wall(self, run, wall):
-        """재사용도 평균에는 넣고 새 실행만 코어 사용량에 넣는다."""
         self.finished_wall += wall
         self.finished_runs += 1
         self.gens = max(self.gens, run.get("gen", 0))
@@ -577,7 +511,6 @@ class AsyncSample:
             self.run_wall += run.get("slot_s", wall) if getattr(self.args, "fork", False) else wall
 
     def wall_summary(self):
-        """닫힌 창의 시간과 코어 사용률을 표 칸으로 낸다."""
         if self.t0 is None or self.wall is None:
             return dict.fromkeys(WALL_SAMPLE_COLUMNS, "")
         wall, run_wall = round(self.wall, 3), round(self.run_wall, 3)
@@ -588,7 +521,6 @@ class AsyncSample:
                     gens=self.gens, fills=self.fills)
 
     def summary(self):
-        """기준을 뺀 자식 수와 기준을 포함한 과금을 한 줄로 낸다."""
         result = dict(set=self.row["set"], sha256=self.row["sha256"], base=self.base or "",
                     accesses=self.access_count, runs=self.made, kept=self.kept,
                     epochs=self.epochs, refills=self.refills,
@@ -603,17 +535,13 @@ class AsyncSample:
                                            (self.wall * self.jobs), 4)
         return result
 
-    # [추측] 도구 규칙 — 514 (D463 덧): 끝난 샘플의 큰 칸 (seen · 노드 접근 · 고르개) 을 놓음
-    # — r77 지휘자 VmRSS ≈ 샘플당 30 MB [관찰] r77 ps (514 계획).
     def release(self):
-        """요약에 쓰지 않는 큰 자료를 비워 완료 샘플의 메모리를 놓는다."""
         self.queue, self.opened, self.records = [], [], []
         self.exhausted, self.fallback = set(), deque()
         self.seen = {key: set() for key in ef.NOVELTY}
         self.picker, self.released = None, True
 
     def unrun(self, run):
-        """예약만 한 자식을 실행 시간 과금 없이 끝내고 epoch를 닫는다."""
         self.pending -= 1
         self.finish += 1
         self.fork_counts["unrun"] += 1
@@ -631,7 +559,6 @@ class AsyncSample:
 
 
 def physical_cores(root="/sys/devices/system/cpu"):
-    """서로 다른 형제 CPU 목록 수로 물리 코어 수를 센다."""
     siblings = set()
     for path in glob.glob(os.path.join(root, "cpu[0-9]*", "topology", "thread_siblings_list")):
         try:
@@ -645,7 +572,6 @@ def physical_cores(root="/sys/devices/system/cpu"):
 
 
 def read_cpu_ticks(path="/proc/stat"):
-    """첫 CPU 줄의 앞 여덟 누적값과 쉰 시간을 읽는다."""
     with open(path, encoding="ascii") as file:
         fields = file.readline().split()
     if fields[0] != "cpu" or len(fields) < 9:
@@ -655,15 +581,12 @@ def read_cpu_ticks(path="/proc/stat"):
 
 
 def read_meminfo(path="/proc/meminfo"):
-    """메모리 총량과 가용량을 바이트로 읽는다."""
     with open(path, encoding="ascii") as file:
         fields = {parts[0].rstrip(":"): int(parts[1]) * 1024 for line in file if (parts := line.split())}
     return fields["MemTotal"], fields["MemAvailable"]
 
 
-# proc(5) VmRSS: 현재 상주 메모리의 kB 값을 MiB 정수로 표시한다.
 def read_rss_mb(path="/proc/self/status"):
-    """상주 메모리를 읽고 읽을 수 없거나 값이 없으면 물음표를 낸다."""
     try:
         with open(path, encoding="ascii") as file:
             for line in file:
@@ -676,14 +599,10 @@ def read_rss_mb(path="/proc/self/status"):
 
 
 class ResourceGate:
-    """CPU 사용률을 일정 간격으로 재고 실행·읽기의 공통 문을 연다."""
-
     def __init__(self, ctx):
-        """첫 CPU 사용률은 영으로 시작한다."""
         self.ctx, self.ticks, self.at, self.busy = ctx, None, None, 0.0
 
     def cpu_busy(self):
-        """두 초 이상 지났을 때 누적값 차로 바쁨을 갱신한다."""
         now = time.monotonic()
         if self.at is None or now - self.at >= CPU_WINDOW_S:
             ticks = read_cpu_ticks()
@@ -693,7 +612,6 @@ class ResourceGate:
         return self.busy
 
     def allows(self, slots):
-        """칸·CPU·가용 메모리가 모두 허락하는지 본다."""
         busy = self.cpu_busy()
         total, available = read_meminfo()
         return (slots < self.ctx["jobs"] and (slots == 0 or busy < self.ctx["share"])
@@ -701,13 +619,11 @@ class ResourceGate:
 
 
 def read_json(path):
-    """JSON 파일 하나를 읽는다."""
     with open(path, encoding="utf-8") as file:
         return json.load(file)
 
 
 def read_csv(path):
-    """없으면 빈 표로 읽고 있으면 문자열 행을 그대로 보존한다."""
     if not os.path.exists(path):
         return []
     with open(path, encoding="utf-8", newline="") as file:
@@ -715,7 +631,6 @@ def read_csv(path):
 
 
 def settings(args, emulator_sha256):
-    """탐색 결과에 영향을 주는 설정만 이어 돌리기 비교에 쓴다."""
     keys = ("pick", "seed", "budget_s", "timeout", "min_run", "cap", "expect_rules", "time_p",
             "weights", "energy", "api", "mem", "log_max")
     result = {key: getattr(args, key) for key in keys}
@@ -730,7 +645,6 @@ def settings(args, emulator_sha256):
 
 
 def check_existing(ctx):
-    """남의 장부와 판·설정 불일치를 쓰기 전에 거부한다."""
     folder = ctx["round_dir"]
     rr.check_round_mode(folder, rr.MODE_EXPLORE)
     for pattern in ("drive.json", "fuzz-*.json", "deep-*.json", "async-*.json"):
@@ -749,7 +663,6 @@ def check_existing(ctx):
 
 
 def preflight(args):
-    """입력·기존 기록·호스트 검사를 파일을 쓰지 않고 모두 마친다."""
     rows = ed.drive_rows(args)
     for row in rows:
         if not os.path.isfile(ed.exe_path(args.samples_root, row["set"], row["sha256"])):
@@ -777,7 +690,6 @@ def preflight(args):
 
 
 def check_wall_inputs(ctx, args):
-    """기준 판과 차례 표를 쓰기 전에 확인한다."""
     if args.base_round:
         path = os.path.join(os.path.abspath(args.runs_root), "round" + args.base_round, "runner.json")
         try:
@@ -792,7 +704,6 @@ def check_wall_inputs(ctx, args):
 
 
 def standing_order(path):
-    """비김·짐의 차이부터 이김과 표 밖까지 정렬 열쇠를 읽는다."""
     result = {}
     with open(path, encoding="utf-8", newline="") as file:
         reader = csv.DictReader(file)
@@ -813,12 +724,10 @@ def standing_order(path):
 
 
 def row_key(row):
-    """표의 샘플을 묶음과 전체 해시로 식별한다."""
     return row["set"], row["sha256"]
 
 
 def cut_sample(ctx, row):
-    """실행 폴더와 정책 폴더를 같은 빈 번호로 보존한다."""
     paths = [os.path.join(ctx["round_dir"], row["set"], row["sha256"]),
              os.path.join(ctx["round_dir"], "policies", row["sha256"])]
     index = 1
@@ -830,7 +739,6 @@ def cut_sample(ctx, row):
 
 
 def resume(ctx, args):
-    """완료 행은 보존하고 선택한 미완료 샘플만 처음부터 시작한다."""
     samples = [row for row in ctx["old_samples"] if row["end"] in COMPLETE]
     completed = {row_key(row) for row in samples}
     records = [row for row in ctx["old_records"] if row_key(row) in completed]
@@ -843,7 +751,6 @@ def resume(ctx, args):
 
 
 def write_runner(ctx, args):
-    """새 회차에만 기존 실행기 형식의 runner 설정을 쓴다."""
     path = os.path.join(ctx["round_dir"], "runner.json")
     if os.path.lexists(path):
         return
@@ -857,7 +764,6 @@ def write_runner(ctx, args):
 
 
 def write_outputs(ctx, states, records, samples):
-    """옛 완료 행을 앞에 두고 두 CSV를 원자적으로 다시 쓴다."""
     os.makedirs(ctx["out"], exist_ok=True)
     stem = os.path.join(ctx["out"], f"async-{ctx['prefix']}")
     record_columns = ASYNC_COLUMNS + FORK_COLUMNS if ctx.get("fork") else ASYNC_COLUMNS
@@ -870,7 +776,6 @@ def write_outputs(ctx, states, records, samples):
 
 
 def reuse_base(ctx, state, run):
-    """기준의 일반 파일만 새 실행 폴더에 하드 링크한다."""
     folder = os.path.join(ctx["round_dir"], state.row["set"], state.row["sha256"], ed.BASE_ID)
     rr.reset_sample_dir(folder)
     with os.scandir(run["reuse"]) as entries:
@@ -881,8 +786,6 @@ def reuse_base(ctx, state, run):
 
 
 def launch(ctx, state, run, progress):
-    """실행을 만드는 유일한 입구에서 폴더·job·한도를 돌려준다."""
-    # [추측] 도구 규칙 — 509 (D452): 실행을 만드는 곳은 여기 하나 — 510 fork 가지도 여기서 갈린다.
     if run.get("reuse"):
         return dict(reuse_base(ctx, state, run), slot_s=0) if ctx.get("fork") else reuse_base(ctx, state, run)
     if ctx.get("fork") and run.get("via") != "fallback" and ctx["director"].eligible(state, run):
@@ -914,12 +817,8 @@ def launch(ctx, state, run, progress):
 
 
 class ForkDirector:
-    """씨앗·사슬·가지의 약속과 소켓 전달을 따로 관리한다."""
-
-    # [추측] 도구 규칙 — 510 (D450): 붙임은 예약만, 씨앗·약속·압축은 프로세스 칸이다.
 
     def __init__(self, loop, open_io=True):
-        """시험에서는 소켓 없이 같은 상태 전이를 준비한다."""
         self.loop, self.ctx = loop, loop.ctx
         self.nodes, self.boxes = [], []
         self.serials, self.socket_dir, self.selector = {}, None, None
@@ -927,7 +826,6 @@ class ForkDirector:
             self.open_socket()
 
     def open_socket(self):
-        """세션 하나의 짧은 소켓을 만들고 실패하면 자원을 닫는다."""
         self.selector = selectors.DefaultSelector()
         listener = None
         try:
@@ -947,12 +845,10 @@ class ForkDirector:
             raise dr.BranchStartError(str(error)) from error
 
     def serial(self, state):
-        """샘플마다 root와 사슬을 같은 씨앗 번호로 센다."""
         self.serials[state] = self.serials.get(state, 0) + 1
         return f"s{self.serials[state]:03d}"
 
     def prepare(self, state, policy_id, rules, kind):
-        """답보다 먼저 정책과 폴더를 만들고 약속을 등록한다."""
         sha = state.row["sha256"]
         path = ed.policy_path(self.ctx["round_dir"], sha, policy_id)
         folder = os.path.join(self.ctx["round_dir"], state.row["set"], sha, policy_id)
@@ -968,21 +864,17 @@ class ForkDirector:
         return node
 
     def active(self):
-        """칸을 차지하는 씨앗과 약속·실행·압축 중인 가지를 낸다."""
         return [n for n in self.nodes if n["status"] in ("promised", "live", "ended", "packing")
                 and (n["kind"] == "branch" or n["status"] in ("promised", "live"))]
 
     def attached_count(self, state):
-        """샘플 전체의 아직 가지가 되지 않은 붙은 자식을 센다."""
         return sum(len(n["attached"]) for n in self.nodes if n["owner"] is state and n["kind"] != "branch")
 
     def eligible(self, state, run):
-        """fallback과 붙은 수 상한을 먼저 적용한다."""
         return (run.get("via") != "fallback" and bool(run.get("fork_rules"))
                 and self.attached_count(state) < self.ctx["jobs"])
 
     def current(self, state, run):
-        """같은 부모의 가장 늦은 산 root가 아직 질문 앞인지 본다."""
         seed = next((n for n in reversed(self.nodes) if n["kind"] == "root" and n["owner"] is state
                      and n["parent"] == run["parent"] and n["status"] in ("promised", "live")
                      and not n["killed"]), None)
@@ -995,7 +887,6 @@ class ForkDirector:
         return seed
 
     def new_root(self, state, run):
-        """부모 규칙 그대로인 새 root를 지금 씨앗으로 등록한다."""
         seed = self.prepare(state, self.serial(state), run["parent_rules"], "root")
         seed["parent"] = run["parent"]
         state.fork_counts["seeds"] += 1
@@ -1003,17 +894,13 @@ class ForkDirector:
         return seed
 
     def bind_root(self, seed, box, limit):
-        """root 상자 시작을 T1과 씨앗 시간의 공통 원점으로 둔다."""
         seed.update(box=box, limit_s=limit, born=box.start_mono)
         self.boxes.append(dict(root=seed, job=box, limit_s=limit))
 
     def attach(self, seed, run):
-        """예약은 유지하며 남은 새 규칙만 씨앗에 붙인다."""
         seed["attached"].append(dict(run=run, remaining=dict(run["fork_rules"])))
 
     def admit(self):
-        """CPU 바쁨과 무관하게 빌림 상한과 같은 메모리 문을 적용한다."""
-        # [추측] 도구 규칙 — 510 (D450): 물리 코어가 W보다 작아도 기존 문보다 좁히지 않는다.
         workers = self.ctx["jobs"]
         bound = max(workers, min(workers + (workers + 1) // 2, self.ctx["physical_cores"]))
         total, available = read_meminfo()
@@ -1021,7 +908,6 @@ class ForkDirector:
                 (1 - self.ctx["share"]) * total)
 
     def fallback(self, seed, attached, lost=False):
-        """붙은 예약을 한 번만 빼고 FIFO 또는 unrun으로 옮긴다."""
         seed["attached"].remove(attached)
         state, run = seed["owner"], attached["run"]
         if lost:
@@ -1034,12 +920,10 @@ class ForkDirector:
             state.fallback.append(dict(run, via="fallback"))
 
     def unrun(self, state, run):
-        """실행 없는 끝 행도 고리의 기록과 출력 변경에 반영한다."""
         self.loop.records.append(state.unrun(run))
         self.loop.dirty = True
 
     def question(self, seed, message, now=None):
-        """전달 계층 없이 현재 물음의 가지와 사슬 답을 만든다."""
         if seed["kind"] == "branch" or seed["status"] != "live":
             return dict(branches=[])
         now = time.monotonic() if now is None else now
@@ -1063,7 +947,6 @@ class ForkDirector:
         return dict(branches=[branch for branch in branches if branch is not None])
 
     def offer(self, seed, key, group, now, seq):
-        """같은 사슬 규칙은 하나로 합치고 받기 문을 약속마다 지난다."""
         if not self.admit():
             for attached in group:
                 self.fallback(seed, attached)
@@ -1090,14 +973,12 @@ class ForkDirector:
                     diag=os.path.join(node["folder"], "diag.log"), blocks=os.path.join(node["folder"], "blocks.txt"))
 
     def attach_job(self, node):
-        """가지 압축 상태는 상자와 별개로 만들되 T1 원점을 공유한다."""
         box = node["box"]
         node["job"] = rr.Job(box.set_name, box.exe, box.sha, node["folder"], box.box_exe,
                              box.proc, box.start_mono, box.start_utc, policy=node["policy"])
         node["tail"] = dr.BranchTail(node["folder"], node["rules"])
 
     def hello(self, policy_id, pid, now=None):
-        """인사 상태만 바꾸고 pidfd 취득과 등록은 전달 계층에 맡긴다."""
         node = next((n for n in reversed(self.nodes) if n["id"] == policy_id
                      and n["status"] == "promised"), None)
         if node is None:
@@ -1115,7 +996,6 @@ class ForkDirector:
         return node
 
     def ended(self, node, now=None):
-        """실행 끝을 기록하고 씨앗의 남은 자식은 fallback으로 옮긴다."""
         if node["status"] not in ("live", "promised"):
             return
         node["ended"] = time.monotonic() if now is None else now
@@ -1128,7 +1008,6 @@ class ForkDirector:
                 self.fallback(node, attached)
 
     def lost(self, node):
-        """인사 없는 약속은 같은 폴더의 새 실행 전에 무효화한다."""
         node["status"] = "lost"
         for attached in list(node["attached"]):
             self.fallback(node, attached, lost=True)
@@ -1137,7 +1016,6 @@ class ForkDirector:
         rr.warn(f"WARN: lost promise {node['id']}")
 
     def cut(self, node, reason):
-        """지정된 pidfd에 한 번만 신호를 보낸다."""
         if node["killed"] or node["pidfd"] is None:
             return
         node.update(killed=True, cut=reason)
@@ -1147,7 +1025,6 @@ class ForkDirector:
             pass
 
     def prune(self):
-        """붙은 자식과 인사 대기가 모두 없어진 씨앗만 끊는다."""
         for node in self.nodes:
             if node["kind"] == "branch" or node["status"] not in ("promised", "live"):
                 continue
@@ -1160,7 +1037,6 @@ class ForkDirector:
                 self.cut(node, "idle")
 
     def expire(self, now):
-        """인사 기한과 샘플 창 끝을 예약 상태에 적용한다."""
         for node in self.nodes:
             if node["status"] == "promised" and node["hello_by"] is not None and now >= node["hello_by"]:
                 self.lost(node)
@@ -1173,7 +1049,6 @@ class ForkDirector:
                     self.unrun(state, state.fallback.popleft())
 
     def watch(self):
-        """산 pid의 RSS 최고와 개별 메모리 한도를 검사한다."""
         for node in self.nodes:
             if node["status"] != "live":
                 continue
@@ -1184,7 +1059,6 @@ class ForkDirector:
                     self.cut(node, "mem")
 
     def poll_boxes(self):
-        """상자 끝과 개별 pid 끝을 구분하고 마지막에 씨앗만 치운다."""
         for entry in list(self.boxes):
             box = entry["job"]
             if box.wall_s is None:
@@ -1208,7 +1082,6 @@ class ForkDirector:
                 self.boxes.remove(entry)
 
     def clean_seed(self, node):
-        """씨앗 stderr 첫 줄을 알리고 씨앗 폴더와 정책을 지운다."""
         text = rr.read_box_text(os.path.join(node["folder"], "stderr.txt"), rr.TIME_LIMIT_BYTES)
         if text and text.strip():
             rr.warn(f"WARN: seed {node['id']}: {text.splitlines()[0]}")
@@ -1220,8 +1093,6 @@ class ForkDirector:
         node["status"] = "done"
 
     def start_pack(self, node):
-        """가지 끝 시각과 slot 시간을 고정하고 원문을 싸기 시작한다."""
-        # [추측] 도구 규칙 — 510 (D450): T1은 상자 시작, 사용한 칸은 가지 인사부터 센다.
         job = node["job"]
         job.wall_s = node["ended"] - job.start_mono
         job.timed_out, job.cut, job.peak_rss_kb = node["timed_out"], node["cut"], node["rss"]
@@ -1237,7 +1108,6 @@ class ForkDirector:
         node["status"] = "packing"
 
     def meta(self, node):
-        """상자 시작부터의 T1 시간과 가지 자체의 종료 정보를 남긴다."""
         job = node["job"]
         meta = dict(sha256=job.sha, set=job.set_name, exe=job.exe, box_exe=job.box_exe,
                     start_utc=job.start_utc, wall_s=round(job.wall_s, 3), exit_code=node["exit_code"],
@@ -1252,7 +1122,6 @@ class ForkDirector:
         return meta
 
     def finish(self, node):
-        """싸기 뒤 진행 셈과 509 읽기 작업으로 가지를 넘긴다."""
         job = node["job"]
         job.pack_s = round(time.monotonic() - job.pack_start, 3)
         meta = self.meta(node)
@@ -1269,7 +1138,6 @@ class ForkDirector:
         self.loop.reading.append((run, self.loop.pool.submit(ef.scan_task, task)))
 
     def packs(self):
-        """끝난 가지만 싸고 끝난 싸개는 읽기로 넘긴다."""
         for node in self.nodes:
             if node["kind"] != "branch":
                 continue
@@ -1279,7 +1147,6 @@ class ForkDirector:
                 self.finish(node)
 
     def tick(self):
-        """한 틱의 전달·상자·압축·기한·씨앗 정리를 차례로 한다."""
         self.service()
         self.watch()
         self.poll_boxes()
@@ -1288,7 +1155,6 @@ class ForkDirector:
         self.prune()
 
     def accept_hello(self, connection, state, message):
-        """글 속 pid 대신 이음의 자격 정보로 pidfd를 얻는다."""
         if not isinstance(message.get("pid"), int) or message["pid"] <= 0:
             raise ValueError("invalid hello pid")
         pid, _, _ = struct.unpack("3i", connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
@@ -1307,7 +1173,6 @@ class ForkDirector:
         self.selector.register(pidfd, selectors.EVENT_READ, ("pid", node))
 
     def reject_hello(self, pid, policy_id):
-        """늦거나 모르는 인사는 peer pidfd 하나에만 신호한다."""
         try:
             pidfd = os.pidfd_open(pid)
         except ProcessLookupError:
@@ -1322,12 +1187,10 @@ class ForkDirector:
         rr.warn(f"WARN: late or unknown hello {policy_id}")
 
     def close_connection(self, connection):
-        """소켓 EOF는 pid 종료와 구분하여 이음만 닫는다."""
         self.selector.unregister(connection)
         connection.close()
 
     def read_connection(self, connection, state):
-        """완성된 줄만 상태 전이에 넘기고 답은 부분 쓰기로 보낸다."""
         data = connection.recv(65536)
         if not data:
             return self.close_connection(connection)
@@ -1350,7 +1213,6 @@ class ForkDirector:
             self.selector.modify(connection, selectors.EVENT_READ | selectors.EVENT_WRITE, ("conn", state))
 
     def service_connection(self, connection, state, mask):
-        """비동기 읽기·부분 쓰기 실패는 이음만 닫고 기한 판정을 기다린다."""
         try:
             if mask & selectors.EVENT_READ:
                 self.read_connection(connection, state)
@@ -1367,7 +1229,6 @@ class ForkDirector:
                 self.close_connection(connection)
 
     def service_event(self, key, mask):
-        """준비된 이음과 pidfd 사건 하나를 상태 전이로 넘긴다."""
         kind, state = key.data
         if kind == "listen":
             connection, _ = key.fileobj.accept()
@@ -1383,7 +1244,6 @@ class ForkDirector:
             self.ended(state)
 
     def service(self):
-        """지금 준비된 사건을 기다림 없이 모두 거둔다."""
         if self.selector is None:
             return
         ready = self.selector.select(0)
@@ -1393,7 +1253,6 @@ class ForkDirector:
             ready = self.selector.select(0)
 
     def wait(self, deadline):
-        """틱 마감까지 소켓과 pidfd를 처리하며 기다린다."""
         remaining = deadline - time.monotonic()
         while remaining > 0:
             for key, mask in self.selector.select(remaining):
@@ -1401,12 +1260,10 @@ class ForkDirector:
             remaining = deadline - time.monotonic()
 
     def abort(self):
-        """자기 상자와 가지 싸개만 기존 정리기로 끊는다."""
         rr.kill_all([entry["job"] for entry in self.boxes])
         rr.kill_all([n["job"] for n in self.nodes if n["status"] == "packing"])
 
     def close(self):
-        """소켓·pidfd·로그를 닫고 세션 소켓 폴더를 지운다."""
         if self.selector is not None:
             for key in list((self.selector.get_map() or {}).values()):
                 if isinstance(key.fileobj, int):
@@ -1422,10 +1279,7 @@ class ForkDirector:
 
 
 class AsyncLoop:
-    """실행·읽기·자원 문을 하나의 비동기 고리에서 관리한다."""
-
     def __init__(self, ctx, states, records, samples, pool, progress):
-        """공통 칸과 출력의 변경 여부를 초기화한다."""
         self.ctx, self.states, self.records, self.samples = ctx, states, records, samples
         self.pool, self.progress, self.gate = pool, progress, ResourceGate(ctx)
         self.running, self.reading, self.stop = [], [], None
@@ -1440,19 +1294,16 @@ class AsyncLoop:
             ctx["director"] = self.director
 
     def slots(self):
-        """실행과 읽기가 차지한 칸을 합친다."""
         return (len(self.running) + len(self.reading) +
                 (len(self.director.active()) if self.director is not None else 0))
 
     def measure(self):
-        """지난 칸 수를 경과 시간으로 가중하여 누적한다."""
         now = time.monotonic()
         self.slots_area += (now - self.slots_at) * self.slots_previous
         self.slots_at, self.slots_previous = now, self.slots()
         self.slots_max = max(self.slots_max, self.slots_previous)
 
     def poll_running(self):
-        """실행마다 자기 한도로 거둔 뒤 읽기를 제출한다."""
         still = []
         for run in self.running:
             if run["job"] is not None and rr.reap([run["job"]], run["limit_s"], self.progress):
@@ -1465,7 +1316,6 @@ class AsyncLoop:
         self.running = still
 
     def collect(self):
-        """제출 차례로 훑으며 완료된 읽기만 기록한다."""
         still = []
         for run, future in self.reading:
             if not future.done():
@@ -1484,7 +1334,6 @@ class AsyncLoop:
         self.reading = still
 
     def launch_ready(self):
-        """과금과 예약이 작은 샘플부터 한 개씩 띄우고 다시 정렬한다."""
         if self.ctx.get("fork"):
             return self.launch_fork_ready()
         if all(state.end for state in self.states):
@@ -1507,7 +1356,6 @@ class AsyncLoop:
             self.measure()
 
     def launch_fork_ready(self):
-        """붙이기는 칸을 잡지 않고 새 상자만 기존 자원 문을 지난다."""
         while self.stop is None:
             if rr.disk_low(self.ctx["round_dir"], self.ctx["min_free_gb"]):
                 self.stop = "disk"
@@ -1538,9 +1386,7 @@ class AsyncLoop:
             self.start_fork_run(state, run)
             self.waiting = None
 
-    # [추측] 도구 규칙 — 510 (D450): waiting을 보관한 채 FIFO fallback을 먼저 띄운다.
     def start_fork_run(self, state, run):
-        """fallback도 같은 launch로 시작하고 실행 수와 자원을 기록한다."""
         launched = launch(self.ctx, state, run, self.progress)
         if launched is not None:
             self.running.append(launched)
@@ -1548,14 +1394,12 @@ class AsyncLoop:
         self.measure()
 
     def candidates(self):
-        """벽시계는 활성 하나만, CPU는 기존 과금 차례로 고른다."""
         if self.ctx.get("wall_s"):
             return [state for state in self.states if state.t0 is not None and state.wall is None]
         return [state for _, state in sorted(enumerate(self.states),
                 key=lambda pair: (pair[1].spent + pair[1].reserved, pair[0]))]
 
     def advance(self):
-        """끝난 활성 창을 닫고 다음 샘플의 창을 연다."""
         if not self.ctx.get("wall_s"):
             return
         active = next((s for s in self.states if s.t0 is not None and s.wall is None), None)
@@ -1575,14 +1419,12 @@ class AsyncLoop:
                                 dict(usage_usec=0, user_usec=0, system_usec=0))
 
     def release_done(self):
-        """실행과 씨앗 회수 및 벽시계 확정 뒤 완료 자료를 놓는다."""
         for state in self.states:
             if (state.end and not state.released and state.pending == 0 and state.seeding == 0
                     and (not self.ctx["wall_s"] or state.wall is not None)):
                 state.release()
 
     def settle(self):
-        """문이 닫혀 있어도 더 실행할 수 없는 샘플은 완료로 표시한다."""
         changed = False
         for state in self.states:
             if state.end or state.pending or state.seeding or state.base is None:
@@ -1595,14 +1437,12 @@ class AsyncLoop:
         return changed
 
     def flush(self, force=False):
-        """바뀐 표를 완료 시점 또는 십 초 간격으로 쓴다."""
         now = time.monotonic()
         if force or (self.dirty and now - self.last_flush >= FLUSH_SECONDS):
             write_outputs(self.ctx, self.states, self.records, self.samples)
             self.dirty, self.last_flush = False, now
 
     def run(self):
-        """실행·읽기를 거두고 빈 칸을 채우며 모두 끝날 때까지 돈다."""
         try:
             while True:
                 tick_deadline = time.monotonic() + POLL_SECONDS
@@ -1634,32 +1474,27 @@ class AsyncLoop:
                 self.director.close()
 
     def done(self):
-        """fork에서는 씨앗 상자를 모두 거둬야 세션을 끝낸다."""
         return (not self.slots() and (self.director is None or not self.director.boxes)
                 and (self.stop or all(state.end for state in self.states)))
 
     def wait_tick(self, deadline):
-        """fork는 전달을 계속 처리하고 끔은 기존 간격만큼 쉰다."""
         if self.director is not None:
             self.director.wait(deadline)
         else:
             time.sleep(POLL_SECONDS)
 
     def abort(self):
-        """실행·씨앗 상자·가지 싸개를 모두 자기 작업만 정리한다."""
         rr.kill_all([run["job"] for run in self.running if run["job"] is not None])
         if self.director is not None:
             self.director.abort()
 
 
 def usage_cpu(who):
-    """자기 또는 자식의 누적 CPU 시간을 초로 낸다."""
     usage = resource.getrusage(who)
     return usage.ru_utime + usage.ru_stime
 
 
 def session_metrics(ctx, loop, start, stop):
-    """상자·지휘자·자식의 CPU와 시간 가중 칸 수를 세션에 남긴다."""
     wall = time.monotonic() - start["mono"]
     cpu = dr.slice_cpu_stat(ctx["round"])
     if cpu is None:
@@ -1678,7 +1513,6 @@ def session_metrics(ctx, loop, start, stop):
 
 
 def drive_loop(ctx, states, records, samples, progress):
-    """지휘자 초기화 실패도 읽기 풀의 종료를 거치게 한다."""
     pool = concurrent.futures.ProcessPoolExecutor(max_workers=ctx["jobs"])
     loop = None
     try:
@@ -1691,7 +1525,6 @@ def drive_loop(ctx, states, records, samples, progress):
 
 
 def execute(args, ctx):
-    """검사 뒤에만 이어 돌리기를 정리하고 출력과 세션을 남긴다."""
     states, records, samples = resume(ctx, args)
     os.makedirs(ctx["round_dir"], exist_ok=True)
     rr.write_json_atomic(ctx["ledger"], ctx["book"])
@@ -1717,7 +1550,6 @@ def execute(args, ctx):
 
 
 def number_list(text, count, integer=False):
-    """쉼표로 나눈 음수 아닌 유한 수를 정해진 개수만 받는다."""
     try:
         values = [(int if integer else float)(part) for part in text.split(",")]
     except ValueError as error:
@@ -1728,7 +1560,6 @@ def number_list(text, count, integer=False):
 
 
 def add_options(parser):
-    """공통 경로와 자원·고르개 옵션을 명령줄에 더한다."""
     for name, default in (("wall-s", 0.0), ("budget-s", 600.0), ("timeout", 180.0), ("min-run", 10.0),
                           ("expect-rules", 2.0), ("time-p", 0.5), ("share", 0.8), ("min-free-gb", 150.0)):
         parser.add_argument("--" + name, type=float, default=default)
@@ -1746,7 +1577,6 @@ def add_options(parser):
 
 
 def validate_args(args, parser):
-    """무기한 실행과 잘못된 자원·확률·API 설정을 거부한다."""
     finite = ("wall_s", "budget_s", "timeout", "min_run", "share", "expect_rules", "time_p", "min_free_gb")
     if getattr(args, "fork", False) and args.wall_s == 0:
         parser.error("fork requires wall mode")
@@ -1769,7 +1599,6 @@ def validate_args(args, parser):
 
 
 def parse_args(argv=None):
-    """비동기 큐의 옵션을 읽고 시작 전에 값을 검사한다."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--round", type=rr.round_arg, required=True)
     parser.add_argument("--emulator", required=True)
@@ -1783,7 +1612,6 @@ def parse_args(argv=None):
 
 
 def main(argv=None):
-    """시작 실패는 종료 2로 알리고 성공하면 비동기 큐를 돌린다."""
     args = parse_args(argv)
     try:
         ctx = preflight(args)
