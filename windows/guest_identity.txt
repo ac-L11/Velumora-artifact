@@ -1,0 +1,4 @@
+#define GUEST_USER_NAME "acl11"
+#define GUEST_COMPUTER_NAME "DESKTOP-4K7QF2M"
+#define GUEST_MACHINE_GUID "5e0c2f1a-7d43-4b8e-9a61-3c2d8f4e7b90"
+std::vector<unsigned char> user = make_sid(5, {21, 1004336348u, 1177238915u, 682003330u, 1001u});
