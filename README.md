@@ -2,7 +2,7 @@
 
 Velumora executes Windows x64 Portable Executable (PE) files, including x86 PE files through WOW64 (Windows 32-bit on Windows 64-bit), on Unicorn Engine without a running Windows system and records event logs. Faithful execution (the default) responds as Windows would; exploratory execution changes selected environment responses using a policy, a set of response rules. A baseline run is one faithful execution of a sample. The target is Windows 11 version 24H2 (OS build 26100.9457), x64.
 
-This artifact runs two malware sets and compares results with published results from PFUZZER (IEEE EuroS&P 2025), a coverage-guided fuzzer for environment-sensitive Windows malware.
+This artifact accompanies our ASIA CCS 2027 submission (Appendix A, Open Science). It runs two malware sets and compares results with published results from PFUZZER (IEEE EuroS&P 2025), a coverage-guided fuzzer for environment-sensitive Windows malware.
 
 ## Quick start
 
